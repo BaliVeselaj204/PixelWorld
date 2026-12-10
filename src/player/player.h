@@ -16,6 +16,8 @@ typedef struct {
     Texture2D idleTexture;
     Texture2D walkRight[PLAYER_WALK_FRAMES];
     Texture2D walkLeft[PLAYER_WALK_FRAMES];
+    Texture2D jumpRight;
+    Texture2D jumpLeft;
 
     PlayerDirection direction;
 
@@ -23,6 +25,7 @@ typedef struct {
     float frameTimer;
     float frameSpeed;
 
+    bool onGround;
     bool moving;
 } Player;
 

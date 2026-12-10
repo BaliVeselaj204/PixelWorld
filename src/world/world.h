@@ -5,7 +5,6 @@
 
 typedef struct {
     Texture2D background;
-    Rectangle ground;
 } World;
 
 void WorldInit(World *world);

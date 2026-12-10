@@ -3,13 +3,14 @@
 
 void WorldInit(World *world) {
     world->background = LoadTexture("resources/images/world/simple_background.png");
-
-    world->ground = (Rectangle){0.0f, 600.0f, (float)GetScreenWidth(), 200.0f};
 }
 
 void WorldDraw(World *world) {
-    DrawTexture(world->background, 0, 0, WHITE);
-    DrawRectangleRec(world->ground, DARKGREEN);
+    Rectangle source = {0.0f, 0.0f, (float)world->background.width, (float)world->background.height};
+
+    Rectangle destination = {0.0f, 0.0f, (float)GetScreenWidth(), (float)GetScreenHeight()};
+
+    DrawTexturePro(world->background, source, destination, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 }
 
 void WorldUnload(World *world) {

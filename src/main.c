@@ -27,6 +27,9 @@ int main() {
     // Create the window and OpenGL context
     InitWindow(1200, 720, "Hello Raylib");
 
+    // Hiding the cursor above the window
+    HideCursor();
+
     // Load background texture
     // Texture2D background = LoadTexture("resources/images/world/simple_background.png");
 

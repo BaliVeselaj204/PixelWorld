@@ -3,6 +3,25 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+# Linux / Raylib build output
+/bin/
+/bin-int/
+/build/*.make
+/build/Makefile
+
+# Compiled files
+*.o
+*.a
+*.so
+
+# Generated compilation database
+compile_commands.json
+
+# Editor temporary files
+*.swp
+*.swo
+*.swn
+
 # User-specific files
 *.rsuser
 *.suo
