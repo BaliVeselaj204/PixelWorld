@@ -28,3 +28,10 @@ raylib-master/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Generated files
+/build/compile_commands.json
+
+# Platform-specific Premake executables
+/build/premake5.exe
+/build/premake5.osx
