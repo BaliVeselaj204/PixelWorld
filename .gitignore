@@ -1,4 +1,12 @@
-# Compiled binaries
+# Build output
+/build/external/
+/build/build_files/
+/build/compile_commands.json
+/build/.cache/
+/build/premake5.osx
+/build/premake5.exe
+
+# Generated files
 /bin/
 /bin-int/
 /obj/
@@ -7,18 +15,8 @@
 *.so
 *.dll
 *.exe
-
-# Generated Premake files
 *.make
 /Makefile
-
-# Generated build files
-/build/compile_commands.json
-/build/.cache/
-
-# External dependencies
-/build/external/
-raylib-master/
 
 # Editor temporary files
 *.swp
@@ -28,10 +26,3 @@ raylib-master/
 # Operating system files
 .DS_Store
 Thumbs.db
-
-# Generated files
-/build/compile_commands.json
-
-# Platform-specific Premake executables
-/build/premake5.exe
-/build/premake5.osx
