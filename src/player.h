@@ -1,0 +1,29 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+
+#include "raylib.h"
+
+#define PLAYER_WALK_FRAMES 6
+
+typedef struct {
+    Vector2 position;
+    Vector2 velocity;
+
+    float speed;
+
+    Texture2D idleTexture;
+    Texture2D walkRight[PLAYER_WALK_FRAMES];
+
+    int currentFrame;
+    float frameTimer;
+    float frameSpeed;
+
+    bool moving;
+} Player;
+
+void PlayerInit(Player *player);
+void PlayerUpdate(Player *player, float deltaTime);
+void PlayerDraw(Player *player);
+void PlayerUnload(Player *player);
+
+#endif
