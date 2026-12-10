@@ -5,6 +5,8 @@
 
 #define PLAYER_WALK_FRAMES 6
 
+typedef enum { PLAYER_FACING_RIGHT, PLAYER_FACING_LEFT } PlayerDirection;
+
 typedef struct {
     Vector2 position;
     Vector2 velocity;
@@ -13,6 +15,9 @@ typedef struct {
 
     Texture2D idleTexture;
     Texture2D walkRight[PLAYER_WALK_FRAMES];
+    Texture2D walkLeft[PLAYER_WALK_FRAMES];
+
+    PlayerDirection direction;
 
     int currentFrame;
     float frameTimer;

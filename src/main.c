@@ -8,8 +8,9 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 */
 
-#include "player.h"
+#include "player/player.h"
 #include "raylib.h"
+#include "world/world.h"
 
 #include "resource_dir.h" // utility header for SearchAndSetResourceDir
 
@@ -25,6 +26,13 @@ int main() {
 
     // Create the window and OpenGL context
     InitWindow(1200, 720, "Hello Raylib");
+
+    // Load background texture
+    // Texture2D background = LoadTexture("resources/images/world/simple_background.png");
+
+    // Initialize world
+    World world;
+    WorldInit(&world);
 
     // Initialize player
     Player player;
@@ -48,8 +56,14 @@ int main() {
         // drawing
         BeginDrawing();
 
-        // Setup the back buffer for drawing (clear color and depth buffers)
-        ClearBackground(SKYBLUE);
+        // Clear screen  between frames
+        ClearBackground(BLACK);
+
+        // Draw Background
+        // DrawTexture(background, 0, 0, WHITE);
+
+        // Draw world
+        WorldDraw(&world);
 
         // Draw player
         PlayerDraw(&player);
@@ -69,8 +83,14 @@ int main() {
     // unload our texture so it can be cleaned up
     // UnloadTexture(wabbit);
 
+    // Unload background texture
+    // UnloadTexture(background);
+
     // Unload player texture
     PlayerUnload(&player);
+
+    // Unload world texture
+    WorldUnload(&world);
 
     // destroy the window and cleanup the OpenGL context
     CloseWindow();
