@@ -8,13 +8,13 @@ void PlayerInit(Player *player) {
     player->position = (Vector2){100.0f, 600.0f};
     player->speed = 250.0f;
 
-    player->idleTexture = LoadTexture("resources/images/player/idle.png");
+    player->idleTexture = LoadTexture("images/player/idle.png");
     for (int i = 0; i < PLAYER_WALK_FRAMES; i++) {
-        player->walkRight[i] = LoadTexture(TextFormat("resources/images/player/walk_right_%d.png", i + 1));
-        player->walkLeft[i] = LoadTexture(TextFormat("resources/images/player/walk_left_%d.png", i + 1));
+        player->walkRight[i] = LoadTexture(TextFormat("images/player/walk_right_%d.png", i + 1));
+        player->walkLeft[i] = LoadTexture(TextFormat("images/player/walk_left_%d.png", i + 1));
     }
-    player->jumpRight = LoadTexture("resources/images/player/jump_right.png");
-    player->jumpLeft = LoadTexture("resources/images/player/jump_left.png");
+    player->jumpRight = LoadTexture("images/player/jump_right.png");
+    player->jumpLeft = LoadTexture("images/player/jump_left.png");
 
     player->velocity = (Vector2){0.0f, 0.0f};
     player->currentFrame = 0;

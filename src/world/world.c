@@ -2,7 +2,7 @@
 #include "raylib.h"
 
 void WorldInit(World *world) {
-    world->background = LoadTexture("resources/images/world/simple_background.png");
+    world->background = LoadTexture("images/world/simple_background.png");
 }
 
 void WorldDraw(World *world) {
