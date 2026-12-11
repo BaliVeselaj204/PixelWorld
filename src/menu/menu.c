@@ -1,17 +1,16 @@
 #include "menu.h"
 #include "button/button.h"
+#include "config/layout.h"
 #include "raylib.h"
 
 void MenuInit(Menu *menu) {
-    ShowCursor();
     menu->background = LoadTexture("images/menu/menu_background.png");
     menu->instructions = LoadTexture("images/menu/arrow_keys_hint.png");
     ButtonInit(&menu->startButton, "images/menu/play_button.png", "images/menu/play_button_pressed.png",
                "images/menu/play_button_hover.png", (Vector2){0, 0});
 
-    menu->startButton.bounds.x = (GetScreenWidth() - menu->startButton.bounds.width) / 2.0f + 200.0f;
-
-    menu->startButton.bounds.y = (GetScreenHeight() - menu->startButton.bounds.height) / 2.0f;
+    menu->startButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->startButton.bounds.width / 2.0f;
+    menu->startButton.bounds.y = GetScreenHeight() * MENU_FOCAL_Y_RATIO - menu->startButton.bounds.height / 2.0f;
 }
 
 bool MenuUpdate(Menu *menu) {
