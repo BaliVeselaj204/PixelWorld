@@ -4,18 +4,36 @@
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
 #include "raylib.h"
-#include "world/world.h"
 
 static void GameUpdateCursor(Game *game);
 
 void GameInit(Game *game) {
     game->shouldClose = false;
     game->currentState = GAME_MENU;
+    game->levelTransitionTimer = 0.0f;
 
     MenuInit(&game->menu);
     PauseMenuInit(&game->pauseMenu);
     PlayerInit(&game->player);
-    LevelInit(&game->currentLevel);
+    game->currentLevelID = LEVEL_1;
+    LevelInit(&game->currentLevel, game->currentLevelID);
+}
+
+void GameLoadLevel(Game *game, LevelID levelID) {
+    LevelUnload(&game->currentLevel);
+
+    game->currentLevelID = levelID;
+
+    LevelInit(&game->currentLevel, levelID);
+
+    game->player.position = game->currentLevel.playerSpawnPosition;
+    game->player.velocity = (Vector2){0.0f, 0.0f};
+    game->player.currentFrame = 0;
+    game->player.frameTimer = 0.0f;
+
+    // Synchronize collision bounds with the new position.
+    game->player.bounds.x = game->player.position.x;
+    game->player.bounds.y = game->player.position.y;
 }
 
 void GameUpdate(Game *game, float deltaTime) {
@@ -31,6 +49,21 @@ void GameUpdate(Game *game, float deltaTime) {
             game->currentState = GAME_PAUSED;
         } else {
             PlayerUpdate(&game->player, deltaTime);
+            LevelEvent event = LevelUpdate(&game->currentLevel, game->player.bounds, deltaTime);
+            if (event == LEVEL_EVENT_EXIT_REACHED) {
+                game->levelTransitionTimer += deltaTime;
+
+                if (game->levelTransitionTimer >= 0.3f) {
+                    if (game->currentLevelID + 1 < LEVEL_COUNT) {
+                        LevelID nextLevelID = (LevelID)(game->currentLevelID + 1);
+                        GameLoadLevel(game, nextLevelID);
+                    }
+
+                    game->levelTransitionTimer = 0.0f;
+                }
+            } else {
+                game->levelTransitionTimer = 0.0f;
+            }
         }
         break;
 

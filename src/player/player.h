@@ -5,11 +5,16 @@
 
 #define PLAYER_WALK_FRAMES 6
 
-typedef enum { PLAYER_FACING_RIGHT, PLAYER_FACING_LEFT } PlayerDirection;
+typedef enum {
+    PLAYER_FACING_RIGHT,
+    PLAYER_FACING_LEFT
+} PlayerDirection;
 
 typedef struct {
     Vector2 position;
     Vector2 velocity;
+
+    Rectangle bounds;
 
     float speed;
 

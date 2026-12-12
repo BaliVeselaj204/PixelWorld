@@ -7,7 +7,7 @@ typedef struct {
     Texture2D background;
 } World;
 
-void WorldInit(World *world);
+void WorldInit(World *world, const char *backgroundPath);
 void WorldDraw(World *world);
 void WorldUnload(World *world);
 

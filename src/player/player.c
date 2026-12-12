@@ -9,6 +9,10 @@ void PlayerInit(Player *player) {
     player->speed = 250.0f;
 
     player->idleTexture = LoadTexture("images/player/idle.png");
+
+    player->bounds = (Rectangle){player->position.x, player->position.y, (float)player->idleTexture.width,
+                                 (float)player->idleTexture.height};
+
     for (int i = 0; i < PLAYER_WALK_FRAMES; i++) {
         player->walkRight[i] = LoadTexture(TextFormat("images/player/walk_right_%d.png", i + 1));
         player->walkLeft[i] = LoadTexture(TextFormat("images/player/walk_left_%d.png", i + 1));
@@ -56,6 +60,11 @@ void PlayerDraw(Player *player) {
     }
 }
 
+static void PlayerUpdateBounds(Player *player) {
+    player->bounds.x = player->position.x;
+    player->bounds.y = player->position.y;
+}
+
 void PlayerUpdate(Player *player, float deltaTime) {
     player->moving = false;
 
@@ -99,4 +108,6 @@ void PlayerUpdate(Player *player, float deltaTime) {
     } else if (player->position.x + playerWidth > GetScreenWidth()) {
         player->position.x = GetScreenWidth() - playerWidth;
     }
+
+    PlayerUpdateBounds(player);
 }

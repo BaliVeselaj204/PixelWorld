@@ -1,8 +1,8 @@
 #include "world.h"
 #include "raylib.h"
 
-void WorldInit(World *world) {
-    world->background = LoadTexture("images/world/simple_background.png");
+void WorldInit(World *world, const char *backgroundPath) {
+    world->background = LoadTexture(backgroundPath);
 }
 
 void WorldDraw(World *world) {

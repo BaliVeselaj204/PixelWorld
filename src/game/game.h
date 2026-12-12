@@ -6,20 +6,27 @@
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
 
-typedef enum GameState { GAME_MENU, GAME_PLAYING, GAME_PAUSED } GameState;
+typedef enum GameState {
+    GAME_MENU,
+    GAME_PLAYING,
+    GAME_PAUSED
+} GameState;
 
 typedef struct {
     bool shouldClose;
     GameState currentState;
+    float levelTransitionTimer;
 
     Menu menu;
     PauseMenu pauseMenu;
     Player player;
     Level currentLevel;
+    LevelID currentLevelID;
 } Game;
 
 void GameInit(Game *game);
 void GameUpdate(Game *game, float deltaTime);
+void GameLoadLevel(Game *game, LevelID levelID);
 void GameDraw(Game *game);
 void GameUnload(Game *game);
 
