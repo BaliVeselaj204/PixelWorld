@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include "level/level.h"
 #include "menu/menu.h"
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
@@ -14,7 +15,7 @@ void GameInit(Game *game) {
     MenuInit(&game->menu);
     PauseMenuInit(&game->pauseMenu);
     PlayerInit(&game->player);
-    WorldInit(&game->world);
+    LevelInit(&game->currentLevel);
 }
 
 void GameUpdate(Game *game, float deltaTime) {
@@ -54,7 +55,7 @@ void GameDraw(Game *game) {
         break;
 
     case GAME_PLAYING:
-        WorldDraw(&game->world);
+        LevelDraw(&game->currentLevel);
         PlayerDraw(&game->player);
         break;
 
@@ -68,7 +69,7 @@ void GameUnload(Game *game) {
     MenuUnload(&game->menu);
     PauseMenuUnload(&game->pauseMenu);
     PlayerUnload(&game->player);
-    WorldUnload(&game->world);
+    LevelUnload(&game->currentLevel);
 }
 
 static void GameUpdateCursor(Game *game) {
