@@ -6,6 +6,7 @@
 
 typedef struct Menu {
     Texture2D background;
+    Texture2D gameTitle;
     Button startButton;
     Texture2D instructions;
 } Menu;
