@@ -4,11 +4,18 @@
 #include "raylib.h"
 
 #define PLAYER_WALK_FRAMES 6
+#define PLAYER_DEATH_FRAMES 7
 
 typedef enum {
     PLAYER_FACING_RIGHT,
     PLAYER_FACING_LEFT
 } PlayerDirection;
+
+typedef enum {
+    PLAYER_ALIVE,
+    PLAYER_DYING,
+    PLAYER_DEAD
+} PlayerState;
 
 typedef struct {
     Vector2 position;
@@ -21,10 +28,13 @@ typedef struct {
     Texture2D idleTexture;
     Texture2D walkRight[PLAYER_WALK_FRAMES];
     Texture2D walkLeft[PLAYER_WALK_FRAMES];
+    Texture2D deathRight[PLAYER_DEATH_FRAMES];
+    Texture2D deathLeft[PLAYER_DEATH_FRAMES];
     Texture2D jumpRight;
     Texture2D jumpLeft;
 
     PlayerDirection direction;
+    PlayerState state;
 
     int currentFrame;
     float frameTimer;
@@ -38,5 +48,6 @@ void PlayerInit(Player *player);
 void PlayerUpdate(Player *player, float deltaTime);
 void PlayerDraw(Player *player);
 void PlayerUnload(Player *player);
+void PlayerDie(Player *player);
 
 #endif

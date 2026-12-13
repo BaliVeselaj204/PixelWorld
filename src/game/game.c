@@ -50,7 +50,9 @@ void GameUpdate(Game *game, float deltaTime) {
         } else {
             PlayerUpdate(&game->player, deltaTime);
             LevelEvent event = LevelUpdate(&game->currentLevel, game->player.bounds, deltaTime);
-            if (event == LEVEL_EVENT_EXIT_REACHED) {
+            if (event == LEVEL_EVENT_PLAYER_HIT) {
+                PlayerDie(&game->player);
+            } else if (event == LEVEL_EVENT_EXIT_REACHED) {
                 game->levelTransitionTimer += deltaTime;
 
                 if (game->levelTransitionTimer >= 0.3f) {

@@ -7,11 +7,21 @@
 #define ENEMY_ANIMATION_FRAMES 4
 
 typedef struct {
+    Vector2 spawnPosition;
+    float patrolLeft;
+    float patrolRight;
+} EnemyConfig;
+
+typedef struct {
     Texture2D walkRight[ENEMY_ANIMATION_FRAMES];
     Texture2D walkLeft[ENEMY_ANIMATION_FRAMES];
 
     Vector2 position;
     Vector2 velocity;
+    Rectangle bounds;
+
+    float patrolLeft;
+    float patrolRight;
 
     int currentFrame;
     float frameTimer;
@@ -20,7 +30,7 @@ typedef struct {
     bool facingRight;
 } Enemy;
 
-void EnemyInit(Enemy *enemy, Vector2 position);
+void EnemyInit(Enemy *enemy, EnemyConfig config);
 void EnemyUpdate(Enemy *enemy, float deltaTime);
 void EnemyDraw(Enemy *enemy);
 void EnemyUnload(Enemy *enemy);
