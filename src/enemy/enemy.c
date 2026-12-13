@@ -1,4 +1,5 @@
 #include "enemy/enemy.h"
+#include "collision/collision.h"
 #include "raylib.h"
 
 void EnemyInit(Enemy *enemy, EnemyConfig config) {
@@ -8,8 +9,9 @@ void EnemyInit(Enemy *enemy, EnemyConfig config) {
     }
 
     enemy->position = config.spawnPosition;
-    enemy->bounds = (Rectangle){enemy->position.x, enemy->position.y, (float)enemy->walkRight[0].width,
-                                (float)enemy->walkRight[0].height};
+    enemy->collision.bounds = (Rectangle){enemy->position.x + ENEMY_COLLISION_OFFSET_X, enemy->position.y,
+                                          ENEMY_COLLISION_WIDTH, (float)enemy->walkRight[0].height};
+    enemy->collision.previousBounds = enemy->collision.bounds;
 
     enemy->velocity = (Vector2){100.0f, 0.0f};
     enemy->patrolLeft = config.patrolLeft;
@@ -21,6 +23,8 @@ void EnemyInit(Enemy *enemy, EnemyConfig config) {
 }
 
 void EnemyUpdate(Enemy *enemy, float deltaTime) {
+    enemy->collision.previousBounds = enemy->collision.bounds;
+
     if (enemy->position.x <= enemy->patrolLeft) {
         enemy->velocity.x = 100.0f;
         enemy->facingRight = true;
@@ -40,9 +44,8 @@ void EnemyUpdate(Enemy *enemy, float deltaTime) {
         enemy->currentFrame = (enemy->currentFrame + 1) % ENEMY_ANIMATION_FRAMES;
     }
 
-    // Keep bounds synchronized
-    enemy->bounds.x = enemy->position.x;
-    enemy->bounds.y = enemy->position.y;
+    enemy->collision.bounds.x = enemy->position.x + ENEMY_COLLISION_OFFSET_X;
+    enemy->collision.bounds.y = enemy->position.y;
 }
 
 void EnemyDraw(Enemy *enemy) {
@@ -51,6 +54,7 @@ void EnemyDraw(Enemy *enemy) {
     } else {
         DrawTextureV(enemy->walkLeft[enemy->currentFrame], enemy->position, WHITE);
     }
+    // DrawRectangleLinesEx(enemy->collision.bounds, 2.0f, GREEN);
 }
 
 void EnemyUnload(Enemy *enemy) {
@@ -58,4 +62,8 @@ void EnemyUnload(Enemy *enemy) {
         UnloadTexture(enemy->walkRight[i]);
         UnloadTexture(enemy->walkLeft[i]);
     }
+}
+
+bool EnemyCheckCollision(const Enemy *enemy, const CollisionObject *object) {
+    return CollisionCheck(&enemy->collision, object);
 }

@@ -1,10 +1,18 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include "collision/collision.h"
 #include "raylib.h"
+#include "world/world.h"
 
 #define PLAYER_WALK_FRAMES 6
 #define PLAYER_DEATH_FRAMES 7
+
+#define GRAVITY 1200.0f
+#define JUMP_FORCE 550.0f
+
+#define PLAYER_COLLISION_OFFSET_X 18.0f
+#define PLAYER_COLLISION_WIDTH 60.0f
 
 typedef enum {
     PLAYER_FACING_RIGHT,
@@ -21,7 +29,7 @@ typedef struct {
     Vector2 position;
     Vector2 velocity;
 
-    Rectangle bounds;
+    CollisionObject collision;
 
     float speed;
 
@@ -45,7 +53,7 @@ typedef struct {
 } Player;
 
 void PlayerInit(Player *player);
-void PlayerUpdate(Player *player, float deltaTime);
+void PlayerUpdate(Player *player, const World *world, float deltaTime);
 void PlayerDraw(Player *player);
 void PlayerUnload(Player *player);
 void PlayerDie(Player *player);

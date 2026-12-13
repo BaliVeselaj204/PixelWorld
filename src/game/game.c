@@ -5,6 +5,7 @@
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
 #include "raylib.h"
+#include <stdio.h>
 
 static void GameUpdateCursor(Game *game);
 
@@ -18,8 +19,10 @@ void GameInit(Game *game) {
     DeathScreenInit(&game->deathScreen);
 
     PlayerInit(&game->player);
+
+    game->currentLevel = (Level){0};
     game->currentLevelID = LEVEL_1;
-    LevelInit(&game->currentLevel, game->currentLevelID);
+    GameLoadLevel(game, game->currentLevelID);
 }
 
 void GameLoadLevel(Game *game, LevelID levelID) {
@@ -28,7 +31,6 @@ void GameLoadLevel(Game *game, LevelID levelID) {
     game->currentLevelID = levelID;
 
     LevelInit(&game->currentLevel, levelID);
-
     game->player.state = PLAYER_ALIVE;
     game->player.moving = false;
     game->player.onGround = true;
@@ -40,8 +42,10 @@ void GameLoadLevel(Game *game, LevelID levelID) {
     game->player.currentFrame = 0;
     game->player.frameTimer = 0.0f;
 
-    game->player.bounds.x = game->player.position.x;
-    game->player.bounds.y = game->player.position.y;
+    game->player.collision.bounds.x = game->player.position.x;
+    game->player.collision.bounds.y = game->player.position.y;
+
+    game->player.collision.previousBounds = game->player.collision.bounds;
 
     game->levelTransitionTimer = 0.0f;
 }
@@ -58,14 +62,14 @@ void GameUpdate(Game *game, float deltaTime) {
         if (IsKeyPressed(KEY_SPACE)) {
             game->currentState = GAME_PAUSED;
         } else {
-            PlayerUpdate(&game->player, deltaTime);
+            PlayerUpdate(&game->player, &game->currentLevel.world, deltaTime);
 
             if (game->player.state == PLAYER_DEAD) {
                 game->currentState = GAME_DEAD;
                 break;
             }
 
-            LevelEvent event = LevelUpdate(&game->currentLevel, game->player.bounds, deltaTime);
+            LevelEvent event = LevelUpdate(&game->currentLevel, &game->player, deltaTime);
             if (event == LEVEL_EVENT_PLAYER_HIT) {
                 PlayerDie(&game->player);
             } else if (event == LEVEL_EVENT_EXIT_REACHED) {

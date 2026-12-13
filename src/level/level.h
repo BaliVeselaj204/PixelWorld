@@ -3,6 +3,7 @@
 
 #include "door/door.h"
 #include "enemy/enemy.h"
+#include "player/player.h"
 #include "raylib.h"
 #include "world/world.h"
 
@@ -22,12 +23,22 @@ typedef enum {
 } LevelID;
 
 typedef struct {
+    Vector2 position;
+    int width;
+} GroundPlatformConfig;
+
+typedef struct {
     const char *backgroundPath;
+    const char *groundTexturePath;
+
     Vector2 doorPosition;
     Vector2 playerSpawnPosition;
 
     EnemyConfig enemies[MAX_ENEMIES];
     int enemyCount;
+
+    GroundPlatformConfig platforms[MAX_GROUND_PLATFORMS];
+    int platformCount;
 } LevelConfig;
 
 typedef struct {
@@ -40,7 +51,7 @@ typedef struct {
 } Level;
 
 void LevelInit(Level *level, LevelID levelID);
-LevelEvent LevelUpdate(Level *level, Rectangle bounds, float deltaTime);
+LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime);
 void LevelDraw(Level *level);
 void LevelUnload(Level *level);
 

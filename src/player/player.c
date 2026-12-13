@@ -1,17 +1,17 @@
 #include "player/player.h"
 #include "raylib.h"
-
-#define GRAVITY 1200.0f
-#define JUMP_FORCE 550.0f
+#include "world/world.h"
 
 void PlayerInit(Player *player) {
     player->position = (Vector2){100.0f, 600.0f};
-    player->speed = 250.0f;
+    player->speed = 130.0f;
 
     player->idleTexture = LoadTexture("images/player/idle.png");
 
-    player->bounds = (Rectangle){player->position.x, player->position.y, (float)player->idleTexture.width,
-                                 (float)player->idleTexture.height};
+    player->collision.bounds = (Rectangle){player->position.x + PLAYER_COLLISION_OFFSET_X, player->position.y,
+                                           PLAYER_COLLISION_WIDTH, (float)player->idleTexture.height};
+
+    player->collision.previousBounds = player->collision.bounds;
 
     for (int i = 0; i < PLAYER_DEATH_FRAMES; i++) {
         player->deathRight[i] = LoadTexture(TextFormat("images/player/death_right_%d.png", i + 1));
@@ -82,30 +82,96 @@ void PlayerDraw(Player *player) {
     } else {
         DrawTexture(player->idleTexture, (int)player->position.x, (int)player->position.y, WHITE);
     }
+
+    // DrawRectangleLinesEx(player->collision.bounds, 2.0f, GREEN);
 }
 
 static void PlayerUpdateBounds(Player *player) {
-    player->bounds.x = player->position.x;
-    player->bounds.y = player->position.y;
+    player->collision.bounds.x = player->position.x + PLAYER_COLLISION_OFFSET_X;
+    player->collision.bounds.y = player->position.y;
 }
 
-void PlayerUpdate(Player *player, float deltaTime) {
-    // Death animation handling
-    if (player->state == PLAYER_DYING) {
+static void PlayerUpdatePhysics(Player *player, const World *world, float deltaTime) {
+    player->collision.previousBounds = player->collision.bounds;
 
-        // Apply gravity while dying
-        if (!player->onGround) {
-            player->velocity.y += GRAVITY * deltaTime;
-            player->position.y += player->velocity.y * deltaTime;
+    // Horizontal movement and collision resolution.
+    float movementX = 0.0f;
 
-            if (player->position.y >= 600.0f) {
-                player->position.y = 600.0f;
-                player->velocity.y = 0.0f;
-                player->onGround = true;
-            }
+    if (IsKeyDown(KEY_RIGHT)) {
+        movementX = player->speed * deltaTime;
+        player->direction = PLAYER_FACING_RIGHT;
+        player->moving = true;
+    } else if (IsKeyDown(KEY_LEFT)) {
+        movementX = -player->speed * deltaTime;
+        player->direction = PLAYER_FACING_LEFT;
+        player->moving = true;
+    } else {
+        player->moving = false;
+    }
+
+    player->position.x += movementX;
+    PlayerUpdateBounds(player);
+
+    Rectangle collisionSurface;
+
+    if (WorldCheckCollision(world, &player->collision, &collisionSurface)) {
+        if (movementX > 0.0f) {
+            player->position.x = collisionSurface.x - player->collision.bounds.width - PLAYER_COLLISION_OFFSET_X;
+        } else if (movementX < 0.0f) {
+            player->position.x = collisionSurface.x + collisionSurface.width - PLAYER_COLLISION_OFFSET_X;
         }
 
         PlayerUpdateBounds(player);
+    }
+
+    // Vertical movement and collision resolution.
+
+    player->velocity.y += GRAVITY * deltaTime;
+
+    if (IsKeyPressed(KEY_UP) && player->onGround) {
+        player->velocity.y = -JUMP_FORCE;
+        player->onGround = false;
+    }
+
+    player->position.y += player->velocity.y * deltaTime;
+    PlayerUpdateBounds(player);
+
+    if (WorldCheckCollision(world, &player->collision, &collisionSurface)) {
+        float previousBottom = player->collision.previousBounds.y + player->collision.previousBounds.height;
+
+        float previousTop = player->collision.previousBounds.y;
+
+        float currentBottom = player->collision.bounds.y + player->collision.bounds.height;
+
+        float surfaceBottom = collisionSurface.y + collisionSurface.height;
+
+        // Landing on top.
+        if (player->velocity.y > 0.0f && previousBottom <= collisionSurface.y) {
+
+            player->position.y = collisionSurface.y - player->collision.bounds.height;
+
+            player->velocity.y = 0.0f;
+            player->onGround = true;
+        }
+        // Hitting the underside.
+        else if (player->velocity.y < 0.0f && previousTop >= surfaceBottom) {
+
+            player->position.y = surfaceBottom;
+            player->velocity.y = 0.0f;
+        }
+
+        PlayerUpdateBounds(player);
+    } else {
+        player->onGround = false;
+    }
+}
+
+void PlayerUpdate(Player *player, const World *world, float deltaTime) {
+    player->collision.previousBounds = player->collision.bounds;
+
+    // Death animation handling
+    if (player->state == PLAYER_DYING) {
+        PlayerUpdatePhysics(player, world, deltaTime);
 
         // Death animation
         player->frameTimer += deltaTime;
@@ -143,14 +209,8 @@ void PlayerUpdate(Player *player, float deltaTime) {
         player->velocity.y = -JUMP_FORCE;
         player->onGround = false;
     }
-    player->velocity.y += GRAVITY * deltaTime;
-    player->position.y += player->velocity.y * deltaTime;
 
-    if (player->position.y >= 600.0f) {
-        player->position.y = 600.0f;
-        player->velocity.y = 0.0f;
-        player->onGround = true;
-    }
+    PlayerUpdatePhysics(player, world, deltaTime);
 
     if (player->moving && player->onGround) {
         player->frameTimer += deltaTime;
@@ -170,6 +230,7 @@ void PlayerUpdate(Player *player, float deltaTime) {
         player->position.x = GetScreenWidth() - playerWidth;
     }
 
+    // Synchronize collision bounds with the final player position.
     PlayerUpdateBounds(player);
 }
 

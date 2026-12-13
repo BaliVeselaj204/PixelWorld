@@ -1,5 +1,6 @@
 #include "level/level.h"
 #include "door/door.h"
+#include "player/player.h"
 #include "raylib.h"
 #include <math.h>
 
@@ -7,16 +8,21 @@
 
 static const LevelConfig levelConfigs[LEVEL_COUNT] = {
     [LEVEL_1] = {.backgroundPath = "images/world/simple_background.png",
+                 .groundTexturePath = "images/world/simple_ground.png",
                  .doorPosition = {1450.0f, 570.0f},
                  .playerSpawnPosition = {100.0f, 600.0f},
                  .enemies = {{.spawnPosition = {700.0f, 600.0f}, .patrolLeft = 550.0f, .patrolRight = 950.0f}},
-                 .enemyCount = 1},
+                 .enemyCount = 1,
+                 .platforms = {{{400.0f, 620.0f}, 8}, {{850.0f, 350.0f}, 6}},
+                 .platformCount = 2},
 
-    [LEVEL_2] = {.backgroundPath = "images/world/dark_fantasy_simple_background.png",
+    [LEVEL_2] = {.backgroundPath = "images/world/dark_fantasy_background.png",
+                 .groundTexturePath = "images/world/dark_fantasy_ground.png",
                  .doorPosition = {1200.0f, 570.0f},
                  .playerSpawnPosition = {200.0f, 600.0f}},
 
-    [LEVEL_3] = {.backgroundPath = "images/world/fire_simple_background.png",
+    [LEVEL_3] = {.backgroundPath = "images/world/fire_background.png",
+                 .groundTexturePath = "images/world/fire_ground.png",
                  .doorPosition = {1000.0f, 570.0f},
                  .playerSpawnPosition = {300.0f, 600.0f}}};
 
@@ -27,7 +33,11 @@ void LevelInit(Level *level, LevelID levelID) {
 
     const LevelConfig *config = &levelConfigs[levelID];
 
-    WorldInit(&level->world, config->backgroundPath);
+    WorldInit(&level->world, config->backgroundPath, config->groundTexturePath);
+
+    for (int i = 0; i < config->platformCount; i++) {
+        WorldAddPlatform(&level->world, config->platforms[i].position, config->platforms[i].width);
+    }
 
     DoorInit(&level->exitDoor, config->doorPosition);
 
@@ -40,7 +50,8 @@ void LevelInit(Level *level, LevelID levelID) {
     }
 }
 
-LevelEvent LevelUpdate(Level *level, Rectangle bounds, float deltaTime) {
+LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
+    Rectangle bounds = player->collision.bounds;
     float playerCenterX = bounds.x + bounds.width / 2.0f;
     float doorCenterX = level->exitDoor.bounds.x + level->exitDoor.bounds.width / 2.0f;
 
@@ -55,7 +66,7 @@ LevelEvent LevelUpdate(Level *level, Rectangle bounds, float deltaTime) {
     DoorUpdate(&level->exitDoor, deltaTime);
 
     for (int i = 0; i < level->enemyCount; i++) {
-        if (CheckCollisionRecs(bounds, level->enemies[i].bounds)) {
+        if (EnemyCheckCollision(&level->enemies[i], &player->collision)) {
             return LEVEL_EVENT_PLAYER_HIT;
         }
     }
