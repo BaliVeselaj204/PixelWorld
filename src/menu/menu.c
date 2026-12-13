@@ -4,11 +4,11 @@
 #include "raylib.h"
 
 void MenuInit(Menu *menu) {
-    menu->background = LoadTexture("images/menu/menu_background.png");
-    menu->gameTitle = LoadTexture("images/menu/pixelworld_title.png");
-    menu->instructions = LoadTexture("images/menu/arrow_keys_hint.png");
-    ButtonInit(&menu->startButton, "images/menu/play_button.png", "images/menu/play_button_pressed.png",
-               "images/menu/play_button_hover.png", (Vector2){0, 0});
+    menu->background = LoadTexture("images/ui/menu_background.png");
+    menu->gameTitle = LoadTexture("images/ui/pixelworld_title.png");
+    menu->instructions = LoadTexture("images/ui/arrow_keys_hint.png");
+    ButtonInit(&menu->startButton, "images/buttons/play_button.png", "images/buttons/play_button_pressed.png",
+               "images/buttons/play_button_hover.png", (Vector2){0, 0});
 
     menu->startButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->startButton.bounds.width / 2.0f;
     menu->startButton.bounds.y = GetScreenHeight() * MENU_FOCAL_Y_RATIO - menu->startButton.bounds.height / 2.0f;

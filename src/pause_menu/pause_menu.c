@@ -4,12 +4,11 @@
 #include "raylib.h"
 
 void PauseMenuInit(PauseMenu *menu) {
-    menu->background = LoadTexture("images/menu/menu_background.png");
-    ButtonInit(&menu->resumeButton, "images/pause_menu/resume_button.png",
-               "images/pause_menu/resume_button_pressed.png", "images/pause_menu/resume_button_hover.png",
-               (Vector2){0, 0});
-    ButtonInit(&menu->quitButton, "images/pause_menu/quit_button.png", "images/pause_menu/quit_button_pressed.png",
-               "images/pause_menu/quit_button_hover.png", (Vector2){0, 0});
+    menu->background = LoadTexture("images/ui/menu_background.png");
+    ButtonInit(&menu->resumeButton, "images/buttons/resume_button.png", "images/buttons/resume_button_pressed.png",
+               "images/buttons/resume_button_hover.png", (Vector2){0, 0});
+    ButtonInit(&menu->quitButton, "images/buttons/quit_button.png", "images/buttons/quit_button_pressed.png",
+               "images/buttons/quit_button_hover.png", (Vector2){0, 0});
 
     float centerX = GetScreenWidth() * MENU_FOCAL_X_RATIO;
     float centerY = GetScreenHeight() * MENU_FOCAL_Y_RATIO;

@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include "death_screen/death_screen.h"
 #include "level/level.h"
 #include "menu/menu.h"
 #include "pause_menu/pause_menu.h"
@@ -14,6 +15,8 @@ void GameInit(Game *game) {
 
     MenuInit(&game->menu);
     PauseMenuInit(&game->pauseMenu);
+    DeathScreenInit(&game->deathScreen);
+
     PlayerInit(&game->player);
     game->currentLevelID = LEVEL_1;
     LevelInit(&game->currentLevel, game->currentLevelID);
@@ -26,14 +29,21 @@ void GameLoadLevel(Game *game, LevelID levelID) {
 
     LevelInit(&game->currentLevel, levelID);
 
+    game->player.state = PLAYER_ALIVE;
+    game->player.moving = false;
+    game->player.onGround = true;
+    game->player.direction = PLAYER_FACING_RIGHT;
+
     game->player.position = game->currentLevel.playerSpawnPosition;
     game->player.velocity = (Vector2){0.0f, 0.0f};
+
     game->player.currentFrame = 0;
     game->player.frameTimer = 0.0f;
 
-    // Synchronize collision bounds with the new position.
     game->player.bounds.x = game->player.position.x;
     game->player.bounds.y = game->player.position.y;
+
+    game->levelTransitionTimer = 0.0f;
 }
 
 void GameUpdate(Game *game, float deltaTime) {
@@ -49,6 +59,12 @@ void GameUpdate(Game *game, float deltaTime) {
             game->currentState = GAME_PAUSED;
         } else {
             PlayerUpdate(&game->player, deltaTime);
+
+            if (game->player.state == PLAYER_DEAD) {
+                game->currentState = GAME_DEAD;
+                break;
+            }
+
             LevelEvent event = LevelUpdate(&game->currentLevel, game->player.bounds, deltaTime);
             if (event == LEVEL_EVENT_PLAYER_HIT) {
                 PlayerDie(&game->player);
@@ -69,7 +85,7 @@ void GameUpdate(Game *game, float deltaTime) {
         }
         break;
 
-    case GAME_PAUSED:
+    case GAME_PAUSED: {
         PauseMenuAction action = PauseMenuUpdate(&game->pauseMenu);
 
         if (action == PAUSE_MENU_RESUME) {
@@ -78,6 +94,18 @@ void GameUpdate(Game *game, float deltaTime) {
             game->shouldClose = true;
         }
         break;
+    }
+
+    case GAME_DEAD: {
+        DeathScreenAction deathScreenAction = DeathScreenUpdate(&game->deathScreen);
+        if (deathScreenAction == DEATH_SCREEN_RETRY) {
+            GameLoadLevel(game, game->currentLevelID);
+            game->currentState = GAME_PLAYING;
+        } else if (deathScreenAction == DEATH_SCREEN_QUIT) {
+            game->shouldClose = true;
+        }
+        break;
+    }
     }
 
     GameUpdateCursor(game);
@@ -97,12 +125,18 @@ void GameDraw(Game *game) {
     case GAME_PAUSED:
         PauseMenuDraw(&game->pauseMenu);
         break;
+
+    case GAME_DEAD:
+        DeathScreenDraw(&game->deathScreen);
+        break;
     }
 }
 
 void GameUnload(Game *game) {
     MenuUnload(&game->menu);
     PauseMenuUnload(&game->pauseMenu);
+    DeathScreenUnload(&game->deathScreen);
+
     PlayerUnload(&game->player);
     LevelUnload(&game->currentLevel);
 }

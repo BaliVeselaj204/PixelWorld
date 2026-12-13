@@ -92,6 +92,22 @@ static void PlayerUpdateBounds(Player *player) {
 void PlayerUpdate(Player *player, float deltaTime) {
     // Death animation handling
     if (player->state == PLAYER_DYING) {
+
+        // Apply gravity while dying
+        if (!player->onGround) {
+            player->velocity.y += GRAVITY * deltaTime;
+            player->position.y += player->velocity.y * deltaTime;
+
+            if (player->position.y >= 600.0f) {
+                player->position.y = 600.0f;
+                player->velocity.y = 0.0f;
+                player->onGround = true;
+            }
+        }
+
+        PlayerUpdateBounds(player);
+
+        // Death animation
         player->frameTimer += deltaTime;
 
         if (player->frameTimer >= player->frameSpeed) {
