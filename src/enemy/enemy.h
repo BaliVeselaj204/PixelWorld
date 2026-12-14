@@ -2,10 +2,9 @@
 #define ENEMY_H
 
 #include "collision/collision.h"
-#include "enemy/enemy_behavior.h"
+#include "enemy/enemy_behavior_types.h"
 #include "player/player.h"
 #include "raylib.h"
-#include "world/world.h"
 #include <stdbool.h>
 
 #define ENEMY_ANIMATION_FRAMES 4
@@ -21,9 +20,7 @@ typedef struct {
     const char *walkRightTexturePath;
     const char *walkLeftTexturePath;
 
-    float patrolLeft;
-    float patrolRight;
-
+    // Collision configuration
     float collisionOffsetRightX;
     float collisionOffsetRightY;
     float collisionRightWidth;
@@ -33,37 +30,24 @@ typedef struct {
     float collisionOffsetLeftY;
     float collisionLeftWidth;
     float collisionLeftHeight;
+
+    float speed;
+    float jumpForce;
 } EnemyConfig;
 
 typedef struct {
+    EnemyConfig config;
+
     Texture2D walkRight[ENEMY_ANIMATION_FRAMES];
     Texture2D walkLeft[ENEMY_ANIMATION_FRAMES];
-
-    EnemyBehavior behavior;
 
     Vector2 position;
     Vector2 velocity;
     CollisionObject collision;
 
-    float patrolLeft;
-    float patrolRight;
-
-    float jumpForce;
-    float speed;
-
     int currentFrame;
     float frameTimer;
     float frameSpeed;
-
-    float collisionOffsetRightX;
-    float collisionOffsetRightY;
-    float collisionRightWidth;
-    float collisionRightHeight;
-
-    float collisionOffsetLeftX;
-    float collisionOffsetLeftY;
-    float collisionLeftWidth;
-    float collisionLeftHeight;
 
     bool facingRight;
     bool onGround;

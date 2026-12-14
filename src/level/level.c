@@ -1,5 +1,6 @@
 #include "level/level.h"
 #include "door/door.h"
+#include "enemy/enemy_behavior_types.h"
 #include "player/player.h"
 #include "raylib.h"
 #include <math.h>
@@ -12,8 +13,10 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .doorPosition = {1450.0f, 570.0f},
                  .playerSpawnPosition = {100.0f, 600.0f},
                  .enemies = {{.spawnPosition = {800.0f, 600.0f},
-                              .patrolLeft = 500.0f,
-                              .patrolRight = 1050.0f,
+                              .behavior = {.type = ENEMY_BEHAVIOR_PATROL,
+                                           .config.patrol = {.left = 500.0f, .right = 1050.0f}},
+                              .speed = 100.0f,
+                              .jumpForce = 550.0f,
                               .walkRightTexturePath = "images/enemy/simple_enemy/enemy_walk_right_%d.png",
                               .walkLeftTexturePath = "images/enemy/simple_enemy/enemy_walk_left_%d.png",
                               .collisionOffsetRightX = 40.0f,
@@ -33,8 +36,10 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .doorPosition = {1200.0f, 570.0f},
                  .playerSpawnPosition = {200.0f, 600.0f},
                  .enemies = {{.spawnPosition = {800.0f, 600.0f},
-                              .patrolLeft = 500.0f,
-                              .patrolRight = 1050.0f,
+                              .behavior = {.type = ENEMY_BEHAVIOR_PATROL,
+                                           .config.patrol = {.left = 500.0f, .right = 1050.0f}},
+                              .speed = 100.0f,
+                              .jumpForce = 550.0f,
                               .walkRightTexturePath = "images/enemy/dark_fantasy_enemy/dark_enemy_walk_right_%d.png",
                               .walkLeftTexturePath = "images/enemy/dark_fantasy_enemy/dark_enemy_walk_left_%d.png",
                               .collisionOffsetRightX = 40.0f,

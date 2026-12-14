@@ -9,7 +9,7 @@ void EnemyPhysicsUpdate(Enemy *enemy, const World *world, EnemyAction action, fl
     enemy->velocity.y += GRAVITY * deltaTime;
 
     if (action == ENEMY_ACTION_JUMP && enemy->onGround) {
-        enemy->velocity.y = -enemy->jumpForce;
+        enemy->velocity.y = -enemy->config.jumpForce;
         enemy->onGround = false;
     }
 
@@ -70,12 +70,12 @@ void EnemyPhysicsUpdate(Enemy *enemy, const World *world, EnemyAction action, fl
 
 void EnemyUpdateBounds(Enemy *enemy) {
     if (enemy->facingRight) {
-        enemy->collision.bounds = (Rectangle){enemy->position.x + enemy->collisionOffsetRightX,
-                                              enemy->position.y + enemy->collisionOffsetRightY,
-                                              enemy->collisionRightWidth, enemy->collisionRightHeight};
+        enemy->collision.bounds = (Rectangle){enemy->position.x + enemy->config.collisionOffsetRightX,
+                                              enemy->position.y + enemy->config.collisionOffsetRightY,
+                                              enemy->config.collisionRightWidth, enemy->config.collisionRightHeight};
     } else {
-        enemy->collision.bounds = (Rectangle){enemy->position.x + enemy->collisionOffsetLeftX,
-                                              enemy->position.y + enemy->collisionOffsetLeftY,
-                                              enemy->collisionLeftWidth, enemy->collisionLeftHeight};
+        enemy->collision.bounds = (Rectangle){enemy->position.x + enemy->config.collisionOffsetLeftX,
+                                              enemy->position.y + enemy->config.collisionOffsetLeftY,
+                                              enemy->config.collisionLeftWidth, enemy->config.collisionLeftHeight};
     }
 }

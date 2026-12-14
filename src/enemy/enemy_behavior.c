@@ -1,15 +1,15 @@
 #include "enemy_behavior.h"
 #include "config/physics_config.h"
 
-static EnemyAction EnemyPatrol(Enemy *enemy, const World *world, float deltaTime);
+static EnemyAction EnemyPatrol(Enemy *enemy, const World *world);
 static void EnemyChase(Enemy *enemy, const Player *player, const World *world, float deltaTime);
 static void EnemyRanged(Enemy *enemy, const Player *player, const World *world, float deltaTime);
 static bool EnemyCanJump(const Enemy *enemy, const World *world);
 
 EnemyAction EnemyBehaviorUpdate(Enemy *enemy, const Player *player, const World *world, float deltaTime) {
-    switch (enemy->behavior) {
+    switch (enemy->config.behavior.type) {
     case ENEMY_BEHAVIOR_PATROL:
-        return EnemyPatrol(enemy, world, deltaTime);
+        return EnemyPatrol(enemy, world);
 
     case ENEMY_BEHAVIOR_CHASE:
         // Coming later.
@@ -30,7 +30,7 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world) {
                                                     : enemy->collision.bounds.x - detectionDistance,
                                  enemy->collision.bounds.y, detectionDistance, enemy->collision.bounds.height};
 
-    float maxJumpHeight = (enemy->jumpForce * enemy->jumpForce) / (2.0f * GRAVITY);
+    float maxJumpHeight = (enemy->config.jumpForce * enemy->config.jumpForce) / (2.0f * GRAVITY);
     float enemyBottom = enemy->collision.bounds.y + enemy->collision.bounds.height;
 
     for (int i = 0; i < world->platformCount; i++) {
@@ -48,19 +48,18 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world) {
             }
         }
     }
-
     return false;
 }
 
-static EnemyAction EnemyPatrol(Enemy *enemy, const World *world, float deltaTime) {
+static EnemyAction EnemyPatrol(Enemy *enemy, const World *world) {
     // Handle patrol direction.
-    if (enemy->position.x <= enemy->patrolLeft) {
-        enemy->velocity.x = enemy->speed;
+    if (enemy->position.x <= enemy->config.behavior.config.patrol.left) {
+        enemy->velocity.x = enemy->config.speed;
         enemy->facingRight = true;
     }
 
-    if (enemy->position.x >= enemy->patrolRight) {
-        enemy->velocity.x = -enemy->speed;
+    if (enemy->position.x >= enemy->config.behavior.config.patrol.right) {
+        enemy->velocity.x = -enemy->config.speed;
         enemy->facingRight = false;
     }
 
