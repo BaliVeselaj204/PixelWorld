@@ -2,6 +2,7 @@
 #define ENEMY_H
 
 #include "collision/collision.h"
+#include "enemy/enemy_behavior.h"
 #include "player/player.h"
 #include "raylib.h"
 #include "world/world.h"
@@ -12,16 +13,13 @@
 #define ENEMY_COLLISION_OFFSET_X 40.0f
 #define ENEMY_COLLISION_WIDTH 70.0f
 
-typedef enum {
-    ENEMY_BEHAVIOR_PATROL,
-    ENEMY_BEHAVIOR_CHASE,
-    ENEMY_BEHAVIOR_RANGED
-} EnemyBehavior;
-
 typedef struct {
     Vector2 spawnPosition;
 
-    EnemyBehavior behavior;
+    EnemyBehaviorConfig behavior;
+
+    const char *walkRightTexturePath;
+    const char *walkLeftTexturePath;
 
     float patrolLeft;
     float patrolRight;
@@ -35,9 +33,6 @@ typedef struct {
     float collisionOffsetLeftY;
     float collisionLeftWidth;
     float collisionLeftHeight;
-
-    const char *walkRightTexturePath;
-    const char *walkLeftTexturePath;
 } EnemyConfig;
 
 typedef struct {
