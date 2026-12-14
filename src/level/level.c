@@ -11,7 +11,7 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .groundTexturePath = "images/world/simple_ground.png",
                  .doorPosition = {1450.0f, 570.0f},
                  .playerSpawnPosition = {100.0f, 600.0f},
-                 .enemies = {{.spawnPosition = {700.0f, 600.0f}, .patrolLeft = 550.0f, .patrolRight = 950.0f}},
+                 .enemies = {{.spawnPosition = {700.0f, 400.0f}, .patrolLeft = 550.0f, .patrolRight = 950.0f}},
                  .enemyCount = 1,
                  .platforms = {{{400.0f, 620.0f}, 8}, {{850.0f, 350.0f}, 6}},
                  .platformCount = 2},
@@ -77,7 +77,7 @@ LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
 
     // Update enemies
     for (int i = 0; i < level->enemyCount; i++) {
-        EnemyUpdate(&level->enemies[i], deltaTime);
+        EnemyUpdate(&level->enemies[i], &level->world, deltaTime);
     }
 
     return LEVEL_EVENT_NONE;

@@ -1,4 +1,5 @@
 #include "player/player.h"
+#include "config/physics_config.h"
 #include "raylib.h"
 #include "world/world.h"
 

@@ -3,12 +3,13 @@
 
 #include "collision/collision.h"
 #include "raylib.h"
+#include "world/world.h"
 #include <stdbool.h>
 
 #define ENEMY_ANIMATION_FRAMES 4
 
-#define ENEMY_COLLISION_OFFSET_X 8.0f
-#define ENEMY_COLLISION_WIDTH 108.0f
+#define ENEMY_COLLISION_OFFSET_X 40.0f
+#define ENEMY_COLLISION_WIDTH 70.0f
 
 typedef struct {
     Vector2 spawnPosition;
@@ -27,15 +28,19 @@ typedef struct {
     float patrolLeft;
     float patrolRight;
 
+    float jumpForce;
+    float speed;
+
     int currentFrame;
     float frameTimer;
     float frameSpeed;
 
     bool facingRight;
+    bool onGround;
 } Enemy;
 
 void EnemyInit(Enemy *enemy, EnemyConfig config);
-void EnemyUpdate(Enemy *enemy, float deltaTime);
+void EnemyUpdate(Enemy *enemy, const World *world, float deltaTime);
 void EnemyDraw(Enemy *enemy);
 void EnemyUnload(Enemy *enemy);
 bool EnemyCheckCollision(const Enemy *enemy, const CollisionObject *object);
