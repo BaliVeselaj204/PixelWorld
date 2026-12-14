@@ -30,6 +30,7 @@ typedef struct {
 typedef struct {
     const char *backgroundPath;
     const char *groundTexturePath;
+    const char *groundTileTexturePath;
 
     Vector2 doorPosition;
     Vector2 playerSpawnPosition;

@@ -51,6 +51,7 @@ typedef struct {
 
     bool facingRight;
     bool onGround;
+    bool isChasing;
 } Enemy;
 
 void EnemyInit(Enemy *enemy, EnemyConfig config);

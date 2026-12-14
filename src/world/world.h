@@ -16,7 +16,8 @@ typedef struct {
     int platformCount;
 } World;
 
-void WorldInit(World *world, const char *backgroundPath, const char *groundTexturePath);
+void WorldInit(World *world, const char *backgroundPath, const char *groundTexturePath,
+               const char *groundTileTexturePath);
 void WorldDraw(World *world);
 void WorldUnload(World *world);
 bool WorldAddPlatform(World *world, Vector2 position, int width);

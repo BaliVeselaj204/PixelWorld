@@ -10,6 +10,7 @@
 static const LevelConfig levelConfigs[LEVEL_COUNT] = {
     [LEVEL_1] = {.backgroundPath = "images/world/simple_background.png",
                  .groundTexturePath = "images/world/simple_ground.png",
+                 .groundTileTexturePath = "images/world/ground_tile.png",
                  .doorPosition = {1450.0f, 570.0f},
                  .playerSpawnPosition = {100.0f, 600.0f},
                  .enemies = {{.spawnPosition = {800.0f, 600.0f},
@@ -33,11 +34,15 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
 
     [LEVEL_2] = {.backgroundPath = "images/world/dark_fantasy_background.png",
                  .groundTexturePath = "images/world/dark_fantasy_ground.png",
+                 .groundTileTexturePath = "images/world/dark_fantasy_ground_tile.png",
                  .doorPosition = {1200.0f, 570.0f},
                  .playerSpawnPosition = {200.0f, 600.0f},
                  .enemies = {{.spawnPosition = {800.0f, 600.0f},
-                              .behavior = {.type = ENEMY_BEHAVIOR_PATROL,
-                                           .config.patrol = {.left = 500.0f, .right = 1050.0f}},
+                              .behavior = {.type = ENEMY_BEHAVIOR_CHASE,
+                                           .config.chase = {.detectionRange = 300.0f,
+                                                            .loseTargetRange = 400.0f,
+                                                            .patrolLeft = 300.0f,
+                                                            .patrolRight = 1000.0f}},
                               .speed = 100.0f,
                               .jumpForce = 550.0f,
                               .walkRightTexturePath = "images/enemy/dark_fantasy_enemy/dark_enemy_walk_right_%d.png",
@@ -50,12 +55,34 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                               .collisionOffsetLeftY = 0.0f,
                               .collisionLeftWidth = 70.0f,
                               .collisionLeftHeight = 128.0f}},
-                 .enemyCount = 1},
+                 .enemyCount = 1,
+                 .platforms = {{{300.0f, 620.0f}, 5}, {{850.0f, 350.0f}, 6}},
+                 .platformCount = 2},
 
-    [LEVEL_3] = {.backgroundPath = "images/world/fire_background.png",
-                 .groundTexturePath = "images/world/fire_ground.png",
-                 .doorPosition = {1000.0f, 570.0f},
-                 .playerSpawnPosition = {300.0f, 600.0f}}};
+    [LEVEL_3] = {
+        .backgroundPath = "images/world/fire_background.png",
+        .groundTexturePath = "images/world/fire_ground.png",
+        .groundTileTexturePath = "images/world/fire_ground_tile.png",
+        .doorPosition = {1000.0f, 570.0f},
+        .playerSpawnPosition = {300.0f, 600.0f},
+
+        .enemies = {{.spawnPosition = {800.0f, 600.0f},
+                     .behavior = {.type = ENEMY_BEHAVIOR_PATROL, .config.patrol = {.left = 500.0f, .right = 1050.0f}},
+                     .speed = 100.0f,
+                     .jumpForce = 550.0f,
+                     .walkRightTexturePath = "images/enemy/fire_enemy/fire_enemy_walk_right_%d.png",
+                     .walkLeftTexturePath = "images/enemy/fire_enemy/fire_enemy_walk_left_%d.png",
+                     .collisionOffsetRightX = 40.0f,
+                     .collisionOffsetRightY = 0.0f,
+                     .collisionRightWidth = 70.0f,
+                     .collisionRightHeight = 128.0f,
+                     .collisionOffsetLeftX = 20.0f,
+                     .collisionOffsetLeftY = 0.0f,
+                     .collisionLeftWidth = 70.0f,
+                     .collisionLeftHeight = 128.0f}},
+        .enemyCount = 1,
+        .platforms = {{{300.0f, 620.0f}, 5}, {{850.0f, 350.0f}, 6}},
+        .platformCount = 2}};
 
 void LevelInit(Level *level, LevelID levelID) {
     if (levelID < 0 || levelID >= LEVEL_COUNT) {
@@ -64,7 +91,7 @@ void LevelInit(Level *level, LevelID levelID) {
 
     const LevelConfig *config = &levelConfigs[levelID];
 
-    WorldInit(&level->world, config->backgroundPath, config->groundTexturePath);
+    WorldInit(&level->world, config->backgroundPath, config->groundTexturePath, config->groundTileTexturePath);
 
     for (int i = 0; i < config->platformCount; i++) {
         WorldAddPlatform(&level->world, config->platforms[i].position, config->platforms[i].width);

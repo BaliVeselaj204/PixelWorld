@@ -1,8 +1,9 @@
 #include "enemy_behavior.h"
 #include "config/physics_config.h"
+#include <math.h>
 
 static EnemyAction EnemyPatrol(Enemy *enemy, const World *world);
-static void EnemyChase(Enemy *enemy, const Player *player, const World *world, float deltaTime);
+static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *world);
 static void EnemyRanged(Enemy *enemy, const Player *player, const World *world, float deltaTime);
 static bool EnemyCanJump(const Enemy *enemy, const World *world);
 
@@ -12,7 +13,7 @@ EnemyAction EnemyBehaviorUpdate(Enemy *enemy, const Player *player, const World 
         return EnemyPatrol(enemy, world);
 
     case ENEMY_BEHAVIOR_CHASE:
-        // Coming later.
+        return EnemyChase(enemy, player, world);
         break;
 
     case ENEMY_BEHAVIOR_RANGED:
@@ -51,22 +52,69 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world) {
     return false;
 }
 
-static EnemyAction EnemyPatrol(Enemy *enemy, const World *world) {
-    // Handle patrol direction.
-    if (enemy->position.x <= enemy->config.behavior.config.patrol.left) {
-        enemy->velocity.x = enemy->config.speed;
-        enemy->facingRight = true;
-    }
-
-    if (enemy->position.x >= enemy->config.behavior.config.patrol.right) {
-        enemy->velocity.x = -enemy->config.speed;
-        enemy->facingRight = false;
-    }
-
-    // Decide whether to jump.
+static EnemyAction EnemyTryJump(const Enemy *enemy, const World *world) {
     if (enemy->onGround && EnemyCanJump(enemy, world)) {
         return ENEMY_ACTION_JUMP;
     }
 
     return ENEMY_ACTION_NONE;
+}
+
+static void EnemyPatrolMovement(Enemy *enemy, float left, float right) {
+    // Handle patrol direction.
+    if (enemy->position.x <= left) {
+        enemy->velocity.x = enemy->config.speed;
+        enemy->facingRight = true;
+    }
+
+    if (enemy->position.x >= right) {
+        enemy->velocity.x = -enemy->config.speed;
+        enemy->facingRight = false;
+    }
+}
+
+static EnemyAction EnemyPatrol(Enemy *enemy, const World *world) {
+    EnemyPatrolMovement(enemy, enemy->config.behavior.config.patrol.left, enemy->config.behavior.config.patrol.right);
+    return EnemyTryJump(enemy, world);
+}
+
+static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *world) {
+    float enemyCenter = enemy->collision.bounds.x + enemy->collision.bounds.width / 2.0f;
+    float playerCenter = player->collision.bounds.x + player->collision.bounds.width / 2.0f;
+
+    float horizontalDistance = playerCenter - enemyCenter;
+    float deadZone = 10.0f;
+
+    float distance = fabsf(playerCenter - enemyCenter);
+
+    float detectionRange = enemy->config.behavior.config.chase.detectionRange;
+    float loseTargetRange = enemy->config.behavior.config.chase.loseTargetRange;
+
+    // Decide whether to start or stop chasing.
+    if (enemy->isChasing) {
+        if (distance > loseTargetRange) {
+            enemy->isChasing = false;
+        }
+    } else {
+        if (distance <= detectionRange) {
+            enemy->isChasing = true;
+        }
+    }
+
+    if (!enemy->isChasing) {
+        EnemyPatrolMovement(enemy, enemy->config.behavior.config.chase.patrolLeft,
+                            enemy->config.behavior.config.chase.patrolRight);
+    } else {
+        if (horizontalDistance > deadZone) {
+            enemy->velocity.x = enemy->config.speed;
+            enemy->facingRight = true;
+        } else if (horizontalDistance < -deadZone) {
+            enemy->velocity.x = -enemy->config.speed;
+            enemy->facingRight = false;
+        } else {
+            enemy->velocity.x = 0.0f;
+        }
+    }
+
+    return EnemyTryJump(enemy, world);
 }

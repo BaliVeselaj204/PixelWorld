@@ -14,6 +14,9 @@ typedef struct {
 
 typedef struct {
     float detectionRange;
+    float loseTargetRange;
+    float patrolLeft;
+    float patrolRight;
 } EnemyChaseConfig;
 
 typedef struct {

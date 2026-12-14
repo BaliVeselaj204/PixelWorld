@@ -21,6 +21,7 @@ void EnemyInit(Enemy *enemy, EnemyConfig config) {
     EnemyUpdateBounds(enemy);
     enemy->collision.previousBounds = enemy->collision.bounds;
 
+    enemy->isChasing = false;
     enemy->onGround = true;
     enemy->velocity = (Vector2){enemy->config.speed, 0.0f};
 
@@ -43,7 +44,7 @@ void EnemyDraw(Enemy *enemy) {
     } else {
         DrawTextureV(enemy->walkLeft[enemy->currentFrame], enemy->position, WHITE);
     }
-    DrawRectangleLinesEx(enemy->collision.bounds, 2.0f, GREEN);
+    // DrawRectangleLinesEx(enemy->collision.bounds, 2.0f, GREEN);
 }
 
 void EnemyUnload(Enemy *enemy) {

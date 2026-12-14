@@ -4,10 +4,11 @@
 #include "ground/ground.h"
 #include "raylib.h"
 
-void WorldInit(World *world, const char *backgroundPath, const char *groundTexturePath) {
+void WorldInit(World *world, const char *backgroundPath, const char *groundTexturePath,
+               const char *groundTileTexturePath) {
     world->platformCount = 0;
     world->background = LoadTexture(backgroundPath);
-    world->groundTileTexture = LoadTexture("images/world/ground_tile.png");
+    world->groundTileTexture = LoadTexture(groundTileTexturePath);
     GroundInit(&world->baseGround, (Vector2){0.0f, GROUND_POSITION_Y}, groundTexturePath);
 }
 
