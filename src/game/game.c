@@ -5,7 +5,7 @@
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
 #include "raylib.h"
-#include <stdio.h>
+#include "ui/ui.h"
 
 static void GameUpdateCursor(Game *game);
 
@@ -17,6 +17,7 @@ void GameInit(Game *game) {
     MenuInit(&game->menu);
     PauseMenuInit(&game->pauseMenu);
     DeathScreenInit(&game->deathScreen);
+    UIInit(&game->ui);
 
     PlayerInit(&game->player);
 
@@ -35,6 +36,7 @@ void GameLoadLevel(Game *game, LevelID levelID) {
     game->player.moving = false;
     game->player.onGround = true;
     game->player.direction = PLAYER_FACING_RIGHT;
+    game->player.hasKey = false;
 
     game->player.position = game->currentLevel.playerSpawnPosition;
     game->player.velocity = (Vector2){0.0f, 0.0f};
@@ -124,6 +126,7 @@ void GameDraw(Game *game) {
     case GAME_PLAYING:
         LevelDraw(&game->currentLevel);
         PlayerDraw(&game->player);
+        UIDraw(&game->ui, &game->player);
         break;
 
     case GAME_PAUSED:
@@ -140,6 +143,7 @@ void GameUnload(Game *game) {
     MenuUnload(&game->menu);
     PauseMenuUnload(&game->pauseMenu);
     DeathScreenUnload(&game->deathScreen);
+    UIUnload(&game->ui);
 
     PlayerUnload(&game->player);
     LevelUnload(&game->currentLevel);

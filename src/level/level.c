@@ -1,6 +1,7 @@
 #include "level/level.h"
 #include "door/door.h"
 #include "enemy/enemy_behavior_types.h"
+#include "key/key.h"
 #include "player/player.h"
 #include "raylib.h"
 #include <math.h>
@@ -12,10 +13,26 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .groundTexturePath = "images/world/simple_ground.png",
                  .groundTileTexturePath = "images/world/ground_tile.png",
                  .doorPosition = {1450.0f, 570.0f},
-                 .playerSpawnPosition = {100.0f, 600.0f},
-                 .enemies = {{.spawnPosition = {800.0f, 600.0f},
+                 .keyPosition = {700, 150},
+                 .playerSpawnPosition = {30.0f, 600.0f},
+                 .enemies = {{.spawnPosition = {1100.0f, 600.0f},
                               .behavior = {.type = ENEMY_BEHAVIOR_PATROL,
-                                           .config.patrol = {.left = 500.0f, .right = 1050.0f}},
+                                           .config.patrol = {.left = 0.0f, .right = 1300.0f}},
+                              .speed = 100.0f,
+                              .jumpForce = 550.0f,
+                              .walkRightTexturePath = "images/enemy/simple_enemy/enemy_walk_right_%d.png",
+                              .walkLeftTexturePath = "images/enemy/simple_enemy/enemy_walk_left_%d.png",
+                              .collisionOffsetRightX = 40.0f,
+                              .collisionOffsetRightY = 0.0f,
+                              .collisionRightWidth = 70.0f,
+                              .collisionRightHeight = 128.0f,
+                              .collisionOffsetLeftX = 20.0f,
+                              .collisionOffsetLeftY = 0.0f,
+                              .collisionLeftWidth = 70.0f,
+                              .collisionLeftHeight = 128.0f},
+                             {.spawnPosition = {500.0f, 600.0f},
+                              .behavior = {.type = ENEMY_BEHAVIOR_PATROL,
+                                           .config.patrol = {.left = 400.0f, .right = 800.0f}},
                               .speed = 100.0f,
                               .jumpForce = 550.0f,
                               .walkRightTexturePath = "images/enemy/simple_enemy/enemy_walk_right_%d.png",
@@ -28,9 +45,17 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                               .collisionOffsetLeftY = 0.0f,
                               .collisionLeftWidth = 70.0f,
                               .collisionLeftHeight = 128.0f}},
-                 .enemyCount = 1,
-                 .platforms = {{{300.0f, 620.0f}, 5}, {{850.0f, 350.0f}, 6}},
-                 .platformCount = 2},
+                 .enemyCount = 2,
+                 .platforms = {{{200.0f, 620.0f}, 2},
+                               {{300.0f, 520.0f}, 2},
+                               {{90.0f, 400.0f}, 1},
+                               {{330.0f, 300.0f}, 3},
+                               {{620.0f, 200.0f}, 3},
+                               {{800.0f, 300.0f}, 2},
+                               {{900.0f, 400.0f}, 2},
+                               {{1000.0f, 500.0f}, 2},
+                               {{1235.0f, 620.0f}, 2}},
+                 .platformCount = 9},
 
     [LEVEL_2] = {.backgroundPath = "images/world/dark_fantasy_background.png",
                  .groundTexturePath = "images/world/dark_fantasy_ground.png",
@@ -98,6 +123,7 @@ void LevelInit(Level *level, LevelID levelID) {
     }
 
     DoorInit(&level->exitDoor, config->doorPosition);
+    KeyInit(&level->key, config->keyPosition);
 
     level->playerSpawnPosition = config->playerSpawnPosition;
 
@@ -108,14 +134,20 @@ void LevelInit(Level *level, LevelID levelID) {
     }
 }
 
-LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
+LevelEvent LevelUpdate(Level *level, Player *player, float deltaTime) {
     Rectangle bounds = player->collision.bounds;
     float playerCenterX = bounds.x + bounds.width / 2.0f;
     float doorCenterX = level->exitDoor.bounds.x + level->exitDoor.bounds.width / 2.0f;
 
     float distance = fabsf(playerCenterX - doorCenterX);
 
-    if (distance <= DOOR_ALIGNMENT_THRESHOLD) {
+    KeyUpdate(&level->key, deltaTime);
+    if (!level->key.collected && CollisionCheck(&player->collision, &level->key.collision)) {
+        level->key.collected = true;
+        player->hasKey = true;
+    }
+
+    if (distance <= DOOR_ALIGNMENT_THRESHOLD && player->hasKey) {
         DoorOpen(&level->exitDoor);
     } else {
         DoorClose(&level->exitDoor);
@@ -129,7 +161,7 @@ LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
         }
     }
 
-    if (distance <= DOOR_ALIGNMENT_THRESHOLD && level->exitDoor.state == DOOR_OPEN) {
+    if (distance <= DOOR_ALIGNMENT_THRESHOLD && player->hasKey && level->exitDoor.state == DOOR_OPEN) {
         return LEVEL_EVENT_EXIT_REACHED;
     }
 
@@ -144,6 +176,7 @@ LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
 void LevelDraw(Level *level) {
     WorldDraw(&level->world);
     DoorDraw(&level->exitDoor);
+    KeyDraw(&level->key);
 
     // Draw enemies
     for (int i = 0; i < level->enemyCount; i++) {
@@ -154,6 +187,7 @@ void LevelDraw(Level *level) {
 void LevelUnload(Level *level) {
     WorldUnload(&level->world);
     DoorUnload(&level->exitDoor);
+    KeyUnload(&level->key);
 
     // Unload enemies
     for (int i = 0; i < level->enemyCount; i++) {

@@ -47,6 +47,7 @@ typedef struct {
     float frameTimer;
     float frameSpeed;
 
+    bool hasKey;
     bool onGround;
     bool moving;
 } Player;

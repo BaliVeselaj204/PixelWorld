@@ -5,7 +5,7 @@
 
 void PlayerInit(Player *player) {
     player->position = (Vector2){100.0f, 600.0f};
-    player->speed = 120.0f;
+    player->speed = 100.0f;
 
     player->idleTexture = LoadTexture("images/player/idle.png");
 
@@ -31,6 +31,7 @@ void PlayerInit(Player *player) {
     player->currentFrame = 0;
     player->frameTimer = 0.0f;
     player->frameSpeed = 0.12f;
+    player->hasKey = false;
     player->moving = false;
     player->onGround = true;
     player->direction = PLAYER_FACING_RIGHT;

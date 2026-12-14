@@ -3,6 +3,7 @@
 
 #include "door/door.h"
 #include "enemy/enemy.h"
+#include "key/key.h"
 #include "player/player.h"
 #include "raylib.h"
 #include "world/world.h"
@@ -32,8 +33,9 @@ typedef struct {
     const char *groundTexturePath;
     const char *groundTileTexturePath;
 
-    Vector2 doorPosition;
     Vector2 playerSpawnPosition;
+    Vector2 doorPosition;
+    Vector2 keyPosition;
 
     EnemyConfig enemies[MAX_ENEMIES];
     int enemyCount;
@@ -45,6 +47,8 @@ typedef struct {
 typedef struct {
     World world;
     Door exitDoor;
+    Key key;
+
     Vector2 playerSpawnPosition;
 
     Enemy enemies[MAX_ENEMIES];
@@ -52,7 +56,7 @@ typedef struct {
 } Level;
 
 void LevelInit(Level *level, LevelID levelID);
-LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime);
+LevelEvent LevelUpdate(Level *level, Player *player, float deltaTime);
 void LevelDraw(Level *level);
 void LevelUnload(Level *level);
 

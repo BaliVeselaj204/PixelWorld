@@ -6,6 +6,7 @@
 #include "menu/menu.h"
 #include "pause_menu/pause_menu.h"
 #include "player/player.h"
+#include "ui/ui.h"
 
 typedef enum GameState {
     GAME_MENU,
@@ -22,6 +23,7 @@ typedef struct {
     Menu menu;
     PauseMenu pauseMenu;
     DeathScreen deathScreen;
+    UI ui;
 
     Player player;
     Level currentLevel;

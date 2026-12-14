@@ -9,7 +9,6 @@ typedef struct {
 } CollisionObject;
 
 bool CollisionCheck(const CollisionObject *a, const CollisionObject *b);
-
 bool CollisionCheckLanding(const CollisionObject *object, Rectangle surface);
 
 #endif
