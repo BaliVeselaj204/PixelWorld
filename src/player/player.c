@@ -5,7 +5,7 @@
 
 void PlayerInit(Player *player) {
     player->position = (Vector2){100.0f, 600.0f};
-    player->speed = 130.0f;
+    player->speed = 120.0f;
 
     player->idleTexture = LoadTexture("images/player/idle.png");
 

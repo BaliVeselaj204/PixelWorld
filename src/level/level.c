@@ -11,15 +11,41 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .groundTexturePath = "images/world/simple_ground.png",
                  .doorPosition = {1450.0f, 570.0f},
                  .playerSpawnPosition = {100.0f, 600.0f},
-                 .enemies = {{.spawnPosition = {700.0f, 400.0f}, .patrolLeft = 550.0f, .patrolRight = 950.0f}},
+                 .enemies = {{.spawnPosition = {800.0f, 600.0f},
+                              .patrolLeft = 500.0f,
+                              .patrolRight = 1050.0f,
+                              .walkRightTexturePath = "images/enemy/simple_enemy/enemy_walk_right_%d.png",
+                              .walkLeftTexturePath = "images/enemy/simple_enemy/enemy_walk_left_%d.png",
+                              .collisionOffsetRightX = 40.0f,
+                              .collisionOffsetRightY = 0.0f,
+                              .collisionRightWidth = 70.0f,
+                              .collisionRightHeight = 128.0f,
+                              .collisionOffsetLeftX = 20.0f,
+                              .collisionOffsetLeftY = 0.0f,
+                              .collisionLeftWidth = 70.0f,
+                              .collisionLeftHeight = 128.0f}},
                  .enemyCount = 1,
-                 .platforms = {{{400.0f, 620.0f}, 8}, {{850.0f, 350.0f}, 6}},
+                 .platforms = {{{300.0f, 620.0f}, 5}, {{850.0f, 350.0f}, 6}},
                  .platformCount = 2},
 
     [LEVEL_2] = {.backgroundPath = "images/world/dark_fantasy_background.png",
                  .groundTexturePath = "images/world/dark_fantasy_ground.png",
                  .doorPosition = {1200.0f, 570.0f},
-                 .playerSpawnPosition = {200.0f, 600.0f}},
+                 .playerSpawnPosition = {200.0f, 600.0f},
+                 .enemies = {{.spawnPosition = {800.0f, 600.0f},
+                              .patrolLeft = 500.0f,
+                              .patrolRight = 1050.0f,
+                              .walkRightTexturePath = "images/enemy/dark_fantasy_enemy/dark_enemy_walk_right_%d.png",
+                              .walkLeftTexturePath = "images/enemy/dark_fantasy_enemy/dark_enemy_walk_left_%d.png",
+                              .collisionOffsetRightX = 40.0f,
+                              .collisionOffsetRightY = 0.0f,
+                              .collisionRightWidth = 70.0f,
+                              .collisionRightHeight = 128.0f,
+                              .collisionOffsetLeftX = 20.0f,
+                              .collisionOffsetLeftY = 0.0f,
+                              .collisionLeftWidth = 70.0f,
+                              .collisionLeftHeight = 128.0f}},
+                 .enemyCount = 1},
 
     [LEVEL_3] = {.backgroundPath = "images/world/fire_background.png",
                  .groundTexturePath = "images/world/fire_ground.png",
@@ -77,7 +103,7 @@ LevelEvent LevelUpdate(Level *level, const Player *player, float deltaTime) {
 
     // Update enemies
     for (int i = 0; i < level->enemyCount; i++) {
-        EnemyUpdate(&level->enemies[i], &level->world, deltaTime);
+        EnemyUpdate(&level->enemies[i], player, &level->world, deltaTime);
     }
 
     return LEVEL_EVENT_NONE;
