@@ -5,6 +5,7 @@
 #include "enemy/enemy_physics.h"
 #include "player/player.h"
 #include "raylib.h"
+#include <stdlib.h>
 
 void EnemyInit(Enemy *enemy, EnemyConfig config) {
     enemy->config = config;
@@ -13,6 +14,8 @@ void EnemyInit(Enemy *enemy, EnemyConfig config) {
         enemy->walkRight[i] = LoadTexture(TextFormat(enemy->config.walkRightTexturePath, i + 1));
         enemy->walkLeft[i] = LoadTexture(TextFormat(enemy->config.walkLeftTexturePath, i + 1));
     }
+    enemy->config.walkRightTexturePath = NULL;
+    enemy->config.walkLeftTexturePath = NULL;
 
     enemy->position = config.spawnPosition;
 

@@ -1,21 +1,91 @@
 {
     "id": "forest_01",
-
     "world": {
         "background": "images/backgrounds/forest.png",
         "ground": "images/ground/forest_ground.png",
         "groundTile": "images/ground/ground_tile.png"
     },
-
     "player": {
-        "spawn": [100, 600]
+        "spawn": [
+            100,
+            600
+        ]
     },
-
     "door": {
-        "position": [1750, 600]
+        "position": [
+            1750,
+            600
+        ]
     },
-
     "key": {
-        "position": [600, 500]
-    }
+        "position": [
+            600,
+            500
+        ]
+    },
+    "platforms": [
+        {
+            "position": [
+                300,
+                620
+            ],
+            "width": 5
+        },
+        {
+            "position": [
+                900,
+                450
+            ],
+            "width": 3
+        }
+    ],
+    "decorations": [
+        {
+            "texture": "images/decoration/tree.png",
+            "position": [
+                200,
+                400
+            ]
+        },
+        {
+            "texture": "images/decoration/bush.png",
+            "position": [
+                600,
+                650
+            ]
+        }
+    ],
+    "enemies": [
+        {
+            "spawn": [
+                800,
+                600
+            ],
+            "behavior": {
+                "type": "patrol",
+                "left": 500,
+                "right": 1050
+            },
+            "textures": {
+                "walkRight": "images/enemy/goblin_right_%d.png",
+                "walkLeft": "images/enemy/goblin_left_%d.png"
+            },
+            "speed": 100,
+            "jumpForce": 550,
+            "collision": {
+                "right": {
+                    "offsetX": 40,
+                    "offsetY": 10,
+                    "width": 70,
+                    "height": 90
+                },
+                "left": {
+                    "offsetX": 40,
+                    "offsetY": 10,
+                    "width": 70,
+                    "height": 90
+                }
+            }
+        }
+    ]
 }
