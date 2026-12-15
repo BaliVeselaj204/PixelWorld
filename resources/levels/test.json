@@ -1,0 +1,21 @@
+{
+    "id": "forest_01",
+
+    "world": {
+        "background": "images/backgrounds/forest.png",
+        "ground": "images/ground/forest_ground.png",
+        "groundTile": "images/ground/ground_tile.png"
+    },
+
+    "player": {
+        "spawn": [100, 600]
+    },
+
+    "door": {
+        "position": [1750, 600]
+    },
+
+    "key": {
+        "position": [600, 500]
+    }
+}

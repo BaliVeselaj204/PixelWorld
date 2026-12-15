@@ -11,7 +11,7 @@
 #define MAX_ENEMIES 10
 
 typedef struct {
-    const char *texturePath;
+    char *texturePath;
     Vector2 position;
 } DecorationConfig;
 
@@ -34,9 +34,10 @@ typedef struct {
 } GroundPlatformConfig;
 
 typedef struct {
-    const char *backgroundPath;
-    const char *groundTexturePath;
-    const char *groundTileTexturePath;
+    char *id;
+    char *backgroundPath;
+    char *groundTexturePath;
+    char *groundTileTexturePath;
 
     Vector2 playerSpawnPosition;
     Vector2 doorPosition;

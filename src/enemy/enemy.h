@@ -17,8 +17,8 @@ typedef struct {
 
     EnemyBehaviorConfig behavior;
 
-    const char *walkRightTexturePath;
-    const char *walkLeftTexturePath;
+    char *walkRightTexturePath;
+    char *walkLeftTexturePath;
 
     // Collision configuration
     float collisionOffsetRightX;
