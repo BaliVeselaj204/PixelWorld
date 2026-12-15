@@ -10,9 +10,11 @@
 
 static const LevelConfig levelConfigs[LEVEL_COUNT] = {
     [LEVEL_1] = {.backgroundPath = "images/world/simple_background.png",
+                 .decorations = {{"images/decorations/buildings/house.png", {1300.0f, 400.0f}}},
+                 .decorationCount = 1,
                  .groundTexturePath = "images/world/simple_ground.png",
                  .groundTileTexturePath = "images/world/ground_tile.png",
-                 .doorPosition = {1450.0f, 570.0f},
+                 .doorPosition = {1412.0f, 565.0f},
                  .keyPosition = {700, 150},
                  .playerSpawnPosition = {30.0f, 600.0f},
                  .enemies = {{.spawnPosition = {1450.0f, 600.0f},
@@ -49,7 +51,7 @@ static const LevelConfig levelConfigs[LEVEL_COUNT] = {
                  .platforms = {{{250.0f, 620.0f}, 3},
                                {{400.0f, 520.0f}, 2},
                                {{0.0f, 400.0f}, 5},
-                               {{430.0f, 300.0f}, 3},
+                               {{425.0f, 300.0f}, 3},
                                {{620.0f, 200.0f}, 3},
                                {{800.0f, 300.0f}, 2},
                                {{900.0f, 400.0f}, 2},
@@ -120,6 +122,10 @@ void LevelInit(Level *level, LevelID levelID) {
 
     for (int i = 0; i < config->platformCount; i++) {
         WorldAddPlatform(&level->world, config->platforms[i].position, config->platforms[i].width);
+    }
+
+    for (int i = 0; i < config->decorationCount; i++) {
+        WorldAddDecoration(&level->world, config->decorations[i].texturePath, config->decorations[i].position);
     }
 
     DoorInit(&level->exitDoor, config->doorPosition);

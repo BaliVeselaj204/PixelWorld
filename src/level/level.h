@@ -10,6 +10,11 @@
 
 #define MAX_ENEMIES 10
 
+typedef struct {
+    const char *texturePath;
+    Vector2 position;
+} DecorationConfig;
+
 typedef enum {
     LEVEL_EVENT_NONE,
     LEVEL_EVENT_EXIT_REACHED,
@@ -42,6 +47,9 @@ typedef struct {
 
     GroundPlatformConfig platforms[MAX_GROUND_PLATFORMS];
     int platformCount;
+
+    DecorationConfig decorations[MAX_DECORATIONS];
+    int decorationCount;
 } LevelConfig;
 
 typedef struct {
