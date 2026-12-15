@@ -27,12 +27,13 @@ typedef struct {
 
     Player player;
     Level currentLevel;
-    LevelID currentLevelID;
+    FilePathList levelFiles;
+    int currentLevelIndex;
 } Game;
 
 void GameInit(Game *game);
 void GameUpdate(Game *game, float deltaTime);
-void GameLoadLevel(Game *game, LevelID levelID);
+bool GameLoadLevel(Game *game, const char *filePath);
 void GameDraw(Game *game);
 void GameUnload(Game *game);
 

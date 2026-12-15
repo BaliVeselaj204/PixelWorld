@@ -6,8 +6,17 @@
 #include "player/player.h"
 #include "raylib.h"
 #include "ui/ui.h"
+#include <stdlib.h>
+#include <string.h>
 
 static void GameUpdateCursor(Game *game);
+
+static int CompareLevelPaths(const void *a, const void *b) {
+    const char *pathA = *(const char **)a;
+    const char *pathB = *(const char **)b;
+
+    return strcmp(pathA, pathB);
+}
 
 void GameInit(Game *game) {
     game->shouldClose = false;
@@ -21,17 +30,34 @@ void GameInit(Game *game) {
 
     PlayerInit(&game->player);
 
+    game->levelFiles = LoadDirectoryFilesEx("levels", ".json", false);
+
+    if (game->levelFiles.count == 0) {
+        TraceLog(LOG_ERROR, "No level files found!");
+        game->shouldClose = true;
+        return;
+    }
+
+    qsort(game->levelFiles.paths, game->levelFiles.count, sizeof(char *), CompareLevelPaths);
+
+    game->currentLevelIndex = 0;
     game->currentLevel = (Level){0};
-    game->currentLevelID = LEVEL_1;
-    GameLoadLevel(game, game->currentLevelID);
+
+    if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
+        game->shouldClose = true;
+        return;
+    }
 }
 
-void GameLoadLevel(Game *game, LevelID levelID) {
+bool GameLoadLevel(Game *game, const char *filePath) {
     LevelUnload(&game->currentLevel);
+    game->currentLevel = (Level){0};
 
-    game->currentLevelID = levelID;
+    if (!LevelInit(&game->currentLevel, filePath)) {
+        TraceLog(LOG_ERROR, "Could not initialize level: %s", filePath);
+        return false;
+    }
 
-    LevelInit(&game->currentLevel, levelID);
     game->player.state = PLAYER_ALIVE;
     game->player.moving = false;
     game->player.onGround = true;
@@ -46,10 +72,11 @@ void GameLoadLevel(Game *game, LevelID levelID) {
 
     game->player.collision.bounds.x = game->player.position.x;
     game->player.collision.bounds.y = game->player.position.y;
-
     game->player.collision.previousBounds = game->player.collision.bounds;
 
     game->levelTransitionTimer = 0.0f;
+
+    return true;
 }
 
 void GameUpdate(Game *game, float deltaTime) {
@@ -78,9 +105,12 @@ void GameUpdate(Game *game, float deltaTime) {
                 game->levelTransitionTimer += deltaTime;
 
                 if (game->levelTransitionTimer >= 0.3f) {
-                    if (game->currentLevelID + 1 < LEVEL_COUNT) {
-                        LevelID nextLevelID = (LevelID)(game->currentLevelID + 1);
-                        GameLoadLevel(game, nextLevelID);
+                    if (game->currentLevelIndex + 1 < game->levelFiles.count) {
+                        game->currentLevelIndex++;
+
+                        if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
+                            game->shouldClose = true;
+                        }
                     }
 
                     game->levelTransitionTimer = 0.0f;
@@ -105,8 +135,11 @@ void GameUpdate(Game *game, float deltaTime) {
     case GAME_DEAD: {
         DeathScreenAction deathScreenAction = DeathScreenUpdate(&game->deathScreen);
         if (deathScreenAction == DEATH_SCREEN_RETRY) {
-            GameLoadLevel(game, game->currentLevelID);
-            game->currentState = GAME_PLAYING;
+            if (GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
+                game->currentState = GAME_PLAYING;
+            } else {
+                game->shouldClose = true;
+            }
         } else if (deathScreenAction == DEATH_SCREEN_QUIT) {
             game->shouldClose = true;
         }
@@ -147,6 +180,7 @@ void GameUnload(Game *game) {
 
     PlayerUnload(&game->player);
     LevelUnload(&game->currentLevel);
+    UnloadDirectoryFiles(game->levelFiles);
 }
 
 static void GameUpdateCursor(Game *game) {

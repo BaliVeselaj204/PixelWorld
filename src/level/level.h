@@ -21,13 +21,6 @@ typedef enum {
     LEVEL_EVENT_PLAYER_HIT
 } LevelEvent;
 
-typedef enum {
-    LEVEL_1,
-    LEVEL_2,
-    LEVEL_3,
-    LEVEL_COUNT
-} LevelID;
-
 typedef struct {
     Vector2 position;
     int width;
@@ -64,7 +57,7 @@ typedef struct {
     int enemyCount;
 } Level;
 
-void LevelInit(Level *level, LevelID levelID);
+bool LevelInit(Level *level, const char *filePath);
 LevelEvent LevelUpdate(Level *level, Player *player, float deltaTime);
 void LevelDraw(Level *level);
 void LevelUnload(Level *level);
