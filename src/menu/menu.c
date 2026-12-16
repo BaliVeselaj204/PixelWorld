@@ -15,7 +15,7 @@ void MenuInit(Menu *menu) {
     menu->startButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->startButton.bounds.width / 2.0f;
     menu->startButton.bounds.y = GetScreenHeight() * MENU_FOCAL_Y_RATIO - menu->startButton.bounds.height / 2.0f;
 
-    float buttonGap = 20.0f;
+    float buttonGap = 30.0f;
 
     menu->quitButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->quitButton.bounds.width / 2.0f;
     menu->quitButton.bounds.y = menu->startButton.bounds.y + menu->startButton.bounds.height + buttonGap;

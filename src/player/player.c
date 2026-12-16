@@ -9,8 +9,9 @@ void PlayerInit(Player *player) {
 
     player->idleTexture = LoadTexture("images/player/idle.png");
 
-    player->collision.bounds = (Rectangle){player->position.x + PLAYER_COLLISION_OFFSET_X, player->position.y,
-                                           PLAYER_COLLISION_WIDTH, (float)player->idleTexture.height};
+    player->collision.bounds =
+        (Rectangle){player->position.x + PLAYER_COLLISION_OFFSET_X, player->position.y + PLAYER_COLLISION_OFFSET_Y,
+                    PLAYER_COLLISION_WIDTH, PLAYER_COLLISION_HEIGHT};
 
     player->collision.previousBounds = player->collision.bounds;
 
@@ -90,7 +91,10 @@ void PlayerDraw(Player *player) {
 
 static void PlayerUpdateBounds(Player *player) {
     player->collision.bounds.x = player->position.x + PLAYER_COLLISION_OFFSET_X;
-    player->collision.bounds.y = player->position.y;
+    player->collision.bounds.y = player->position.y + PLAYER_COLLISION_OFFSET_Y;
+
+    player->collision.bounds.width = PLAYER_COLLISION_WIDTH;
+    player->collision.bounds.height = PLAYER_COLLISION_HEIGHT;
 }
 
 static void PlayerUpdatePhysics(Player *player, const World *world, float deltaTime) {
@@ -150,7 +154,7 @@ static void PlayerUpdatePhysics(Player *player, const World *world, float deltaT
         // Landing on top.
         if (player->velocity.y > 0.0f && previousBottom <= collisionSurface.y) {
 
-            player->position.y = collisionSurface.y - player->collision.bounds.height;
+            player->position.y = collisionSurface.y - PLAYER_COLLISION_OFFSET_Y - PLAYER_COLLISION_HEIGHT;
 
             player->velocity.y = 0.0f;
             player->onGround = true;
@@ -158,7 +162,7 @@ static void PlayerUpdatePhysics(Player *player, const World *world, float deltaT
         // Hitting the underside.
         else if (player->velocity.y < 0.0f && previousTop >= surfaceBottom) {
 
-            player->position.y = surfaceBottom;
+            player->position.y = surfaceBottom - PLAYER_COLLISION_OFFSET_Y;
             player->velocity.y = 0.0f;
         }
 
