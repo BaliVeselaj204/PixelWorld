@@ -6,8 +6,6 @@
 #include "raylib.h"
 #include <math.h>
 
-#define DOOR_ALIGNMENT_THRESHOLD 20.0f
-
 // static const LevelConfig levelConfigs[LEVEL_COUNT] = {
 //     [LEVEL_1] = {.backgroundPath = "images/world/simple_background.png",
 //                  .decorations = {{"images/decorations/buildings/house.png", {1300.0f, 400.0f}}},
@@ -147,7 +145,10 @@ LevelEvent LevelUpdate(Level *level, Player *player, float deltaTime) {
     Rectangle bounds = player->collision.bounds;
     float playerCenterX = bounds.x + bounds.width / 2.0f;
     float doorCenterX = level->exitDoor.bounds.x + level->exitDoor.bounds.width / 2.0f;
+    float playerCenterY = bounds.y + bounds.height / 2.0f;
+    float doorCenterY = level->exitDoor.bounds.y + level->exitDoor.bounds.height / 2.0f;
 
+    float verticalDistance = fabsf(playerCenterY - doorCenterY);
     float distance = fabsf(playerCenterX - doorCenterX);
 
     KeyUpdate(&level->key, deltaTime);
@@ -156,7 +157,7 @@ LevelEvent LevelUpdate(Level *level, Player *player, float deltaTime) {
         player->hasKey = true;
     }
 
-    if (distance <= DOOR_ALIGNMENT_THRESHOLD && player->hasKey) {
+    if (distance <= DOOR_ALIGNMENT_THRESHOLD && verticalDistance <= DOOR_VERTICAL_THRESHOLD && player->hasKey) {
         DoorOpen(&level->exitDoor);
     } else {
         DoorClose(&level->exitDoor);

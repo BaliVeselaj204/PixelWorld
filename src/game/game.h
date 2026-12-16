@@ -9,6 +9,8 @@
 #include "player/player.h"
 #include "ui/ui.h"
 
+#define STARTING_LEVEL_INDEX 0
+
 typedef enum GameState {
     GAME_MENU,
     GAME_PLAYING,

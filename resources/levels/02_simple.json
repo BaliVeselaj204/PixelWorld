@@ -1,0 +1,111 @@
+{
+    "id": "simple_02",
+    "world": {
+        "background": "images/world/simple_background.png",
+        "ground": "images/world/simple_ground.png",
+        "groundTile": "images/world/ground_tile.png"
+    },
+    "player": {
+        "spawn": [
+            30.0,
+            600.0
+        ]
+    },
+    "door": {
+        "position": [
+            100.0,
+            565.0
+        ]
+    },
+    "key": {
+        "position": [
+            950.0,
+            675.0
+        ]
+    },
+    "platforms": [
+        {
+            "position": [
+                250.0,
+                620.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                450.0,
+                520.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                1150.0,
+                620.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                1350.0,
+                520.0
+            ],
+            "width": 2
+        },
+        {
+            "position": [
+                1500.0,
+                450.0
+            ],
+            "width": 1
+        },
+        {
+            "position": [
+                1250.0,
+                330.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                600.0,
+                220.0
+            ],
+            "width": 9
+        }
+    ],
+    "decorations": [],
+    "enemies": [
+        {
+            "spawn": [
+                950.0,
+                600.0
+            ],
+            "behavior": {
+                "type": "patrol",
+                "left": 550.0,
+                "right": 950.0
+            },
+            "speed": 100.0,
+            "jumpForce": 550.0,
+            "textures": {
+                "walkRight": "images/enemy/simple_enemy/enemy_walk_right_%d.png",
+                "walkLeft": "images/enemy/simple_enemy/enemy_walk_left_%d.png"
+            },
+            "collision": {
+                "right": {
+                    "offsetX": 40.0,
+                    "offsetY": 0.0,
+                    "width": 70.0,
+                    "height": 128.0
+                },
+                "left": {
+                    "offsetX": 20.0,
+                    "offsetY": 0.0,
+                    "width": 70.0,
+                    "height": 128.0
+                }
+            }
+        }
+    ]
+}

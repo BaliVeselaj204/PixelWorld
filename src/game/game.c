@@ -42,7 +42,7 @@ void GameInit(Game *game) {
 
     qsort(game->levelFiles.paths, game->levelFiles.count, sizeof(char *), CompareLevelPaths);
 
-    game->currentLevelIndex = 0;
+    game->currentLevelIndex = STARTING_LEVEL_INDEX;
     game->currentLevel = (Level){0};
 
     if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
@@ -87,7 +87,7 @@ void GameUpdate(Game *game, float deltaTime) {
         MenuAction action = MenuUpdate(&game->menu);
 
         if (action == MENU_START) {
-            game->currentLevelIndex = 0;
+            game->currentLevelIndex = STARTING_LEVEL_INDEX;
 
             if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
                 game->shouldClose = true;
