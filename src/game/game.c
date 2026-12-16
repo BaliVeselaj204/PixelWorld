@@ -1,5 +1,6 @@
 #include "game/game.h"
 #include "death_screen/death_screen.h"
+#include "end_screen/end_screen.h"
 #include "level/level.h"
 #include "menu/menu.h"
 #include "pause_menu/pause_menu.h"
@@ -26,6 +27,7 @@ void GameInit(Game *game) {
     MenuInit(&game->menu);
     PauseMenuInit(&game->pauseMenu);
     DeathScreenInit(&game->deathScreen);
+    EndScreenInit(&game->endScreen);
     UIInit(&game->ui);
 
     PlayerInit(&game->player);
@@ -81,11 +83,22 @@ bool GameLoadLevel(Game *game, const char *filePath) {
 
 void GameUpdate(Game *game, float deltaTime) {
     switch (game->currentState) {
-    case GAME_MENU:
-        if (MenuUpdate(&game->menu)) {
+    case GAME_MENU: {
+        MenuAction action = MenuUpdate(&game->menu);
+
+        if (action == MENU_START) {
+            game->currentLevelIndex = 0;
+
+            if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
+                game->shouldClose = true;
+                break;
+            }
             game->currentState = GAME_PLAYING;
+        } else if (action == MENU_QUIT) {
+            game->shouldClose = true;
         }
         break;
+    }
 
     case GAME_PLAYING:
         if (IsKeyPressed(KEY_SPACE)) {
@@ -111,6 +124,8 @@ void GameUpdate(Game *game, float deltaTime) {
                         if (!GameLoadLevel(game, game->levelFiles.paths[game->currentLevelIndex])) {
                             game->shouldClose = true;
                         }
+                    } else {
+                        game->currentState = GAME_COMPLETED;
                     }
 
                     game->levelTransitionTimer = 0.0f;
@@ -145,6 +160,17 @@ void GameUpdate(Game *game, float deltaTime) {
         }
         break;
     }
+
+    case GAME_COMPLETED: {
+        EndScreenAction action = EndScreenUpdate(&game->endScreen);
+
+        if (action == END_SCREEN_MENU) {
+            game->menu.showInstructions = false;
+            game->currentState = GAME_MENU;
+        }
+
+        break;
+    }
     }
 
     GameUpdateCursor(game);
@@ -169,6 +195,10 @@ void GameDraw(Game *game) {
     case GAME_DEAD:
         DeathScreenDraw(&game->deathScreen);
         break;
+
+    case GAME_COMPLETED:
+        EndScreenDraw(&game->endScreen);
+        break;
     }
 }
 
@@ -176,6 +206,7 @@ void GameUnload(Game *game) {
     MenuUnload(&game->menu);
     PauseMenuUnload(&game->pauseMenu);
     DeathScreenUnload(&game->deathScreen);
+    EndScreenUnload(&game->endScreen);
     UIUnload(&game->ui);
 
     PlayerUnload(&game->player);

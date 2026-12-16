@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "death_screen/death_screen.h"
+#include "end_screen/end_screen.h"
 #include "level/level.h"
 #include "menu/menu.h"
 #include "pause_menu/pause_menu.h"
@@ -12,7 +13,8 @@ typedef enum GameState {
     GAME_MENU,
     GAME_PLAYING,
     GAME_PAUSED,
-    GAME_DEAD
+    GAME_DEAD,
+    GAME_COMPLETED
 } GameState;
 
 typedef struct {
@@ -23,6 +25,7 @@ typedef struct {
     Menu menu;
     PauseMenu pauseMenu;
     DeathScreen deathScreen;
+    EndScreen endScreen;
     UI ui;
 
     Player player;

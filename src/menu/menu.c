@@ -9,13 +9,32 @@ void MenuInit(Menu *menu) {
     menu->instructions = LoadTexture("images/ui/arrow_keys_hint.png");
     ButtonInit(&menu->startButton, "images/buttons/play_button.png", "images/buttons/play_button_pressed.png",
                "images/buttons/play_button_hover.png", (Vector2){0, 0});
+    ButtonInit(&menu->quitButton, "images/buttons/quit_button.png", "images/buttons/quit_button_pressed.png",
+               "images/buttons/quit_button_hover.png", (Vector2){0, 0});
 
     menu->startButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->startButton.bounds.width / 2.0f;
     menu->startButton.bounds.y = GetScreenHeight() * MENU_FOCAL_Y_RATIO - menu->startButton.bounds.height / 2.0f;
+
+    float buttonGap = 20.0f;
+
+    menu->quitButton.bounds.x = GetScreenWidth() * MENU_FOCAL_X_RATIO - menu->quitButton.bounds.width / 2.0f;
+    menu->quitButton.bounds.y = menu->startButton.bounds.y + menu->startButton.bounds.height + buttonGap;
+
+    menu->showInstructions = true;
 }
 
-bool MenuUpdate(Menu *menu) {
-    return ButtonUpdate(&menu->startButton);
+MenuAction MenuUpdate(Menu *menu) {
+    if (ButtonUpdate(&menu->startButton)) {
+        return MENU_START;
+    }
+
+    if (!menu->showInstructions) {
+        if (ButtonUpdate(&menu->quitButton)) {
+            return MENU_QUIT;
+        }
+    }
+
+    return MENU_NONE;
 }
 
 void MenuDraw(Menu *menu) {
@@ -30,7 +49,12 @@ void MenuDraw(Menu *menu) {
     DrawTexture(menu->background, 0, 0, WHITE);
     DrawTexture(menu->gameTitle, gameTitleX, gameTitleY, WHITE);
     ButtonDraw(&menu->startButton);
-    DrawTexture(menu->instructions, instructionsX, instructionsY, WHITE);
+
+    if (menu->showInstructions) {
+        DrawTexture(menu->instructions, instructionsX, instructionsY, WHITE);
+    } else {
+        ButtonDraw(&menu->quitButton);
+    }
 }
 
 void MenuUnload(Menu *menu) {
@@ -38,4 +62,5 @@ void MenuUnload(Menu *menu) {
     UnloadTexture(menu->gameTitle);
     UnloadTexture(menu->instructions);
     ButtonUnload(&menu->startButton);
+    ButtonUnload(&menu->quitButton);
 }
