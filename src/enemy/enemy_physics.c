@@ -2,6 +2,8 @@
 #include "config/physics_config.h"
 
 void EnemyPhysicsUpdate(Enemy *enemy, const World *world, EnemyAction action, float deltaTime) {
+    enemy->hitWall = false;
+
     // Save collision bounds from the previous frame.
     enemy->collision.previousBounds = enemy->collision.bounds;
 
@@ -25,13 +27,19 @@ void EnemyPhysicsUpdate(Enemy *enemy, const World *world, EnemyAction action, fl
 
     if (WorldCheckCollision(world, &enemy->collision, &collisionSurface)) {
         if (enemy->onGround) {
-            // Obstacle cannot be jumped over.
+            // Undo horizontal movement.
+            enemy->position.x -= enemy->velocity.x * deltaTime;
+
+            // Reverse direction.
             enemy->velocity.x = -enemy->velocity.x;
             enemy->facingRight = !enemy->facingRight;
+            enemy->hitWall = true;
 
             EnemyUpdateBounds(enemy);
         }
     }
+
+    enemy->collision.previousBounds = enemy->collision.bounds;
 
     // Vertical movement.
     enemy->position.y += enemy->velocity.y * deltaTime;

@@ -43,6 +43,7 @@ typedef struct {
 
     Vector2 position;
     Vector2 velocity;
+
     CollisionObject collision;
 
     int currentFrame;
@@ -52,6 +53,7 @@ typedef struct {
     bool facingRight;
     bool onGround;
     bool isChasing;
+    bool hitWall;
 } Enemy;
 
 void EnemyInit(Enemy *enemy, EnemyConfig config);

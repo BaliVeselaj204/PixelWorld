@@ -94,16 +94,16 @@
             },
             "collision": {
                 "right": {
-                    "offsetX": 40.0,
-                    "offsetY": 0.0,
-                    "width": 70.0,
-                    "height": 128.0
+                    "offsetX": 45.0,
+                    "offsetY": 15.0,
+                    "width": 65.0,
+                    "height": 113.0
                 },
                 "left": {
                     "offsetX": 20.0,
-                    "offsetY": 0.0,
-                    "width": 70.0,
-                    "height": 128.0
+                    "offsetY": 15.0,
+                    "width": 65.0,
+                    "height": 113.0
                 }
             }
         }

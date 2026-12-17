@@ -9,7 +9,7 @@
 #include "player/player.h"
 #include "ui/ui.h"
 
-#define STARTING_LEVEL_INDEX 0
+#define STARTING_LEVEL_INDEX 4
 
 typedef enum GameState {
     GAME_MENU,

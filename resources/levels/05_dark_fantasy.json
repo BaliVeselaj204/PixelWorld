@@ -1,0 +1,127 @@
+{
+    "id": "simple_05",
+    "world": {
+        "background": "images/world/dark_fantasy_background.png",
+        "ground": "images/world/dark_fantasy_ground.png",
+        "groundTile": "images/world/dark_fantasy_ground_tile.png"
+    },
+    "player": {
+        "spawn": [
+            30.0,
+            600.0
+        ]
+    },
+    "door": {
+        "position": [
+            1362.0,
+            565.0
+        ]
+    },
+    "key": {
+        "position": [
+            500.0,
+            500.0
+        ]
+    },
+    "platforms": [
+        {
+            "position": [
+                600.0,
+                620.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                0.0,
+                520.0
+            ],
+            "width": 8
+        },
+        {
+            "position": [
+                880.0,
+                520.0
+            ],
+            "width": 12
+        },
+        {
+            "position": [
+                0.0,
+                320.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                500.0,
+                320.0
+            ],
+            "width": 6
+        },
+        {
+            "position": [
+                1240.0,
+                320.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                280.0,
+                420.0
+            ],
+            "width": 2
+        },
+        {
+            "position": [
+                976,
+                420.0
+            ],
+            "width": 3
+        },
+        {
+            "position": [
+                1500.0,
+                420.0
+            ],
+            "width": 2
+        }
+    ],
+    "decorations": [],
+    "enemies": [
+        {
+            "spawn": [
+                1300.0,
+                600.0
+            ],
+            "behavior": {
+                "type": "chase",
+                "detectionRange": 1200.0,
+                "loseTargetRange": 1500.0,
+                "patrolRight": 1200.0,
+                "patrolLeft": 400.0
+            },
+            "speed": 100.0,
+            "jumpForce": 550.0,
+            "textures": {
+                "walkRight": "images/enemy/dark_fantasy_enemy/dark_enemy_walk_right_%d.png",
+                "walkLeft": "images/enemy/dark_fantasy_enemy/dark_enemy_walk_left_%d.png"
+            },
+            "collision": {
+                "right": {
+                    "offsetX": 55.0,
+                    "offsetY": 8.0,
+                    "width": 60.0,
+                    "height": 120.0
+                },
+                "left": {
+                    "offsetX": 15.0,
+                    "offsetY": 8.0,
+                    "width": 55.0,
+                    "height": 120.0
+                }
+            }
+        }
+    ]
+}

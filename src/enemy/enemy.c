@@ -26,6 +26,7 @@ void EnemyInit(Enemy *enemy, EnemyConfig config) {
 
     enemy->isChasing = false;
     enemy->onGround = true;
+    enemy->hitWall = false;
     enemy->velocity = (Vector2){enemy->config.speed, 0.0f};
 
     enemy->currentFrame = 0;
