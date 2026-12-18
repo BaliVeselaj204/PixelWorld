@@ -26,7 +26,7 @@ EnemyAction EnemyBehaviorUpdate(Enemy *enemy, const Player *player, const World 
 static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime) {
     const Rectangle bounds = enemy->collision.bounds;
 
-    const float horizontalVelocity = (enemy->facingRight ? 1.0f : -1.0f) * enemy->config.speed;
+    const float horizontalVelocity = enemy->velocity.x;
 
     if (fabsf(horizontalVelocity) < 0.001f) {
         return false;
@@ -79,7 +79,7 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
         const float landingTime = (jumpForce + sqrtf(discriminant)) / GRAVITY;
 
         // Predict horizontal movement until landing.
-        const float horizontalDistance = horizontalVelocity * landingTime;
+        const float horizontalDistance = horizontalVelocity * landingTime * JUMP_DISTANCE_SCALE;
 
         // Landing only needs `margin` pixels of the body over the platform.
         // Don't let the margin consume most of a narrow platform.
@@ -108,8 +108,9 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
     return false;
 }
 
-static EnemyAction EnemyTryJump(const Enemy *enemy, const World *world, float deltaTime) {
+static EnemyAction EnemyTryJump(Enemy *enemy, const World *world, float deltaTime) {
     if (enemy->onGround && EnemyCanJump(enemy, world, deltaTime)) {
+        enemy->velocity.x *= JUMP_AIR_SPEED_MULTIPLIER;
         return ENEMY_ACTION_JUMP;
     }
 
@@ -124,10 +125,7 @@ static void EnemyPatrolMovement(Enemy *enemy, float left, float right) {
     } else if (enemy->position.x >= right) {
         enemy->velocity.x = -enemy->config.speed;
         enemy->facingRight = false;
-    } else if (fabsf(enemy->velocity.x) < 0.001f) {
-        // Between the patrol edges but not moving (spawned standing still, or
-        // coming back from a chase). Without this the enemy would stand still
-        // forever, and jump prediction needs a non-zero velocity.
+    } else if (enemy->onGround) {
         enemy->velocity.x = enemy->facingRight ? enemy->config.speed : -enemy->config.speed;
     }
 }

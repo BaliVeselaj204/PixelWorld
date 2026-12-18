@@ -12,8 +12,10 @@
 
 // ---- Jump detection ---------------------------------------------------------
 #define JUMP_MIN_STEP_HEIGHT 2.0f
-#define JUMP_APEX_MARGIN 4.0f
-#define JUMP_LANDING_MARGIN 32.0f
+#define JUMP_APEX_MARGIN 0.0f
+#define JUMP_LANDING_MARGIN 8.0f
+#define JUMP_AIR_SPEED_MULTIPLIER 1.5f
+#define JUMP_DISTANCE_SCALE 0.50f
 
 EnemyAction EnemyBehaviorUpdate(Enemy *enemy, const Player *player, const World *world, float deltaTime);
 
