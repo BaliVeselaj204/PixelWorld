@@ -1,4 +1,5 @@
 #include "enemy_behavior.h"
+#include "config/layout.h"
 #include "config/physics_config.h"
 #include <math.h>
 #include <stdlib.h>
@@ -27,21 +28,18 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
     const Rectangle bounds = enemy->collision.bounds;
 
     const float horizontalVelocity = enemy->velocity.x;
+    const float jumpForce = fabsf(enemy->config.jumpForce);
 
-    if (fabsf(horizontalVelocity) < 0.001f) {
+    if (fabsf(horizontalVelocity) < 0.001f || jumpForce <= 0.0f) {
         return false;
     }
 
-    // fabsf so this works whether jumpForce is stored as +N or -N.
-    const float jumpForce = fabsf(enemy->config.jumpForce);
     const float maxJumpHeight = (jumpForce * jumpForce) / (2.0f * GRAVITY);
 
     const float halfWidth = bounds.width * 0.5f;
-    const float enemyBottom = bounds.y + bounds.height;
-
-    // Work in terms of the enemy's center so left/right movement is symmetric.
     const float centerX = bounds.x + halfWidth;
     const float nextCenterX = centerX + horizontalVelocity * deltaTime;
+    const float enemyBottom = bounds.y + bounds.height;
 
     for (int i = 0; i < world->platformCount; i++) {
         const GroundPlatform *platform = &world->platforms[i];
@@ -50,8 +48,6 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
             continue;
         }
 
-        // Treat all adjacent tiles as one platform.
-        // (Assumes tiles are stored left to right.)
         const Rectangle firstTile = platform->tiles[0].bounds;
         const Rectangle lastTile = platform->tiles[platform->tileCount - 1].bounds;
 
@@ -60,45 +56,37 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
         const float platformTop = firstTile.y;
         const float platformWidth = platformRight - platformLeft;
 
-        // Only consider platforms above the enemy that are within jump reach.
-        // This also skips the platform the enemy is currently standing on.
         const float heightDifference = enemyBottom - platformTop;
 
-        if (heightDifference <= JUMP_MIN_STEP_HEIGHT || heightDifference >= maxJumpHeight - JUMP_APEX_MARGIN) {
+        if (heightDifference <= JUMP_MIN_STEP_HEIGHT || heightDifference > maxJumpHeight) {
             continue;
         }
 
-        // Time until the enemy's feet come back down to the platform height
-        // (the later root of the jump arc).
+        // Calculate descending landing time.
         const float discriminant = jumpForce * jumpForce - 2.0f * GRAVITY * heightDifference;
 
-        if (discriminant <= 0.0f) {
+        if (discriminant < 0.0f) {
             continue;
         }
 
         const float landingTime = (jumpForce + sqrtf(discriminant)) / GRAVITY;
 
-        // Predict horizontal movement until landing.
-        const float horizontalDistance = horizontalVelocity * landingTime * JUMP_DISTANCE_SCALE;
+        // Predict actual horizontal travel.
+        const float horizontalDistance = horizontalVelocity * landingTime;
 
-        // Landing only needs `margin` pixels of the body over the platform.
-        // Don't let the margin consume most of a narrow platform.
         const float margin = fminf(JUMP_LANDING_MARGIN, platformWidth * 0.25f);
 
-        // Range of takeoff centers whose landing overlaps the platform by at
-        // least `margin` pixels. The center can be up to half a body width
-        // outside the platform edges and still overlap it.
+        // Valid horizontal takeoff range.
         const float earliestTakeoffX = platformLeft + margin - halfWidth - horizontalDistance;
+
         const float latestTakeoffX = platformRight - margin + halfWidth - horizontalDistance;
 
-        if (horizontalVelocity > 0.0f) {
-            // Moving right: we enter the window at its left end. Jump as soon
-            // as the next step reaches it, as long as we haven't passed it.
+        // Jump at the latest possible takeoff position.
+        if (horizontalVelocity > 0) {
             if (centerX <= latestTakeoffX && nextCenterX >= earliestTakeoffX) {
                 return true;
             }
         } else {
-            // Moving left: we enter the window at its right end.
             if (centerX >= earliestTakeoffX && nextCenterX <= latestTakeoffX) {
                 return true;
             }
@@ -110,7 +98,6 @@ static bool EnemyCanJump(const Enemy *enemy, const World *world, float deltaTime
 
 static EnemyAction EnemyTryJump(Enemy *enemy, const World *world, float deltaTime) {
     if (enemy->onGround && EnemyCanJump(enemy, world, deltaTime)) {
-        enemy->velocity.x *= JUMP_AIR_SPEED_MULTIPLIER;
         return ENEMY_ACTION_JUMP;
     }
 
@@ -138,11 +125,14 @@ static EnemyAction EnemyPatrol(Enemy *enemy, const World *world, float deltaTime
 static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *world, float deltaTime) {
     float dx = player->position.x - enemy->position.x;
     float dy = player->position.y - enemy->position.y;
-    float distance = sqrtf(dx * dx + dy * dy);
+    float distanceSquared = dx * dx + dy * dy;
+
+    float detectionRange = enemy->config.behavior.config.chase.detectionRange;
+    float loseTargetRange = enemy->config.behavior.config.chase.loseTargetRange;
 
     // 1. Detect or lose the player.
     if (!enemy->isChasing) {
-        if (distance <= enemy->config.behavior.config.chase.detectionRange) {
+        if (distanceSquared <= detectionRange * detectionRange) {
             enemy->isChasing = true;
         } else {
             EnemyPatrolMovement(enemy, enemy->config.behavior.config.chase.patrolLeft,
@@ -151,7 +141,7 @@ static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *w
         }
     }
 
-    if (distance > enemy->config.behavior.config.chase.loseTargetRange) {
+    if (distanceSquared > loseTargetRange * loseTargetRange) {
         enemy->isChasing = false;
         EnemyPatrolMovement(enemy, enemy->config.behavior.config.chase.patrolLeft,
                             enemy->config.behavior.config.chase.patrolRight);
@@ -161,12 +151,10 @@ static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *w
     // 2. Determine horizontal direction.
     bool verticallyAligned = fabsf(dy) <= ENEMY_CLIMB_THRESHOLD;
     bool playerIsAbove = dy < -ENEMY_CLIMB_THRESHOLD;
-    bool shouldJump = playerIsAbove || verticallyAligned;
 
     int directionX = 0;
 
-    if (!enemy->onGround && enemy->velocity.y < 0.0f) {
-        // Commit to horizontal direction ONLY while rising from a jump
+    if (!enemy->onGround) {
         directionX = enemy->facingRight ? 1 : -1;
     } else if (verticallyAligned) {
         // Same vertical level: chase directly and stop when close
@@ -178,18 +166,29 @@ static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *w
     } else {
         // Player is above or below (grounded OR falling down a ledge):
         bool blockedByWall = enemy->onGround && enemy->hitWall;
-
         if (dx > ENEMY_VERTICAL_SEARCH_RANGE) {
             enemy->facingRight = true;
         } else if (dx < -ENEMY_VERTICAL_SEARCH_RANGE) {
             enemy->facingRight = false;
         }
 
-        if (blockedByWall && !EnemyCanJump(enemy, world, deltaTime)) {
-            enemy->facingRight = !enemy->facingRight;
+        if (blockedByWall) {
+            if (dx > 0.0f) {
+                enemy->facingRight = true;
+            } else if (dx < 0.0f) {
+                enemy->facingRight = false;
+            }
         }
 
         directionX = enemy->facingRight ? 1 : -1;
+    }
+
+    if (enemy->position.x <= ENEMY_WORLD_LEFT) {
+        enemy->facingRight = true;
+        directionX = 1;
+    } else if (enemy->position.x >= ENEMY_WORLD_RIGHT) {
+        enemy->facingRight = false;
+        directionX = -1;
     }
 
     // 3. Apply horizontal movement.
@@ -199,7 +198,11 @@ static EnemyAction EnemyChase(Enemy *enemy, const Player *player, const World *w
     }
 
     // 4. Jump if climbing toward a higher player or clearing an obstacle while moving.
-    if (enemy->onGround && shouldJump && directionX != 0) {
+    bool shouldJump = playerIsAbove || verticallyAligned;
+    bool blockedByObstacle = enemy->onGround && enemy->hitWall;
+    bool wantsToJump = shouldJump || blockedByObstacle;
+
+    if (enemy->onGround && wantsToJump && directionX != 0) {
         if (EnemyCanJump(enemy, world, deltaTime)) {
             return ENEMY_ACTION_JUMP;
         }

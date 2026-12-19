@@ -5,5 +5,7 @@
 #define MENU_FOCAL_Y_RATIO 0.5f
 #define GROUND_WIDTH 1600.0f
 #define GROUND_POSITION_Y 730.0f
+#define ENEMY_WORLD_LEFT 0.0f
+#define ENEMY_WORLD_RIGHT 1500.0f
 
 #endif

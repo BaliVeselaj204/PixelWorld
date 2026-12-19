@@ -31,8 +31,7 @@ void EnemyPhysicsUpdate(Enemy *enemy, const World *world, EnemyAction action, fl
             enemy->position.x -= enemy->velocity.x * deltaTime;
 
             // Reverse direction.
-            enemy->velocity.x = -enemy->velocity.x;
-            enemy->facingRight = !enemy->facingRight;
+            enemy->velocity.x = 0.0f;
             enemy->hitWall = true;
 
             EnemyUpdateBounds(enemy);
